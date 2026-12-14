@@ -262,6 +262,8 @@ body.nologin #nav,body.nologin #sub{display:none!important}
 .pad{display:grid;grid-template-columns:repeat(3,84px);gap:12px}.pad button{height:84px;border-radius:20px;background:var(--card);border:3px solid var(--line);font-size:44px;box-shadow:0 4px 0 rgba(0,0,0,.07)}.pad button:active{transform:translateY(2px)}
 .avs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:480px}.avs button{font-size:40px;border-radius:18px;border:3px solid var(--line);background:var(--card);aspect-ratio:1}.avs button.on{border-color:var(--coral);background:#fff1e0}
 @media(max-width:600px){.top .logo{font-size:18px}.who{font-size:14px}.prof{width:130px}.avs{grid-template-columns:repeat(4,1fr)}.pad{grid-template-columns:repeat(3,76px)}.pad button{height:76px}}
+.plist{display:grid;gap:10px;width:min(440px,100%)}.prow{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 14px;text-align:left;color:var(--ink);font-size:18px}.prow .av{font-size:40px}.prow b{flex:1}.prow small{color:var(--soft)}.prow>span:last-child{font-size:26px;color:var(--soft)}
+.avs.small{grid-template-columns:repeat(6,1fr);gap:6px}.avs.small button{font-size:26px;border-radius:12px}
 </style>
 <div id="sub" class="subtabs" hidden></div><main id="app"><p class="muted">Yükleniyor…</p></main>
 
@@ -1443,7 +1445,8 @@ function showLogin(){try{speechSynthesis.cancel()}catch(e){}loginMode(true);setW
   S=SDEF();KEY=OLDKEY;applyTheme();
   app.innerHTML=`<div class="login">${robot('lbot')}<h1>Kim oynuyor?</h1><p class="muted" style="margin:0">Resmine dokun.</p>
   <div class="profs">${PROF.map((p,i)=>`<button class="prof" data-p="${i}"><span class="av">${p.av}</span><b>${esc(p.name)}</b>${p.pin?'<small>🔒</small>':''}</button>`).join('')}
-  <button class="prof add" id="padd"><span class="av">➕</span><b>Yeni çocuk</b></button></div></div>`;
+  <button class="prof add" id="padd"><span class="av">➕</span><b>Yeni çocuk</b></button></div>${PROF.length?'<button class="btn alt small" id="pman">⚙️ Profilleri düzenle (büyükler için)</button>':''}</div>`;
+  const pm=app.querySelector('#pman');if(pm)pm.onclick=()=>manageProfiles();
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PROF[+b.dataset.p];say(p.name);if(p.pin)pinPad(p);else enter(p)});
   app.querySelector('#padd').onclick=()=>newProfile()}
 const padHTML=got=>`<div class="dots">${[0,1,2].map(i=>`<i class="${i<got.length?'on':''}">${got[i]||''}</i>`).join('')}</div><div class="pad">${PICS.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`;
@@ -1458,18 +1461,35 @@ function pinPad(p){let got=[];
       else{app.querySelector('.dots').classList.add('shake');say('Olmadı, bir daha dene.');setTimeout(()=>{got=[];draw()},900)}});
     app.querySelector('#bk').onclick=showLogin;app.querySelector('#fg').onclick=()=>parentGate(p)};
   draw()}
-function parentGate(p){const a=6+R(4),b=6+R(4);
+function gate(ok,back){const a=6+R(4),b=6+R(4);
   app.innerHTML=`<div class="login"><h1>👪 Büyükler için</h1><p style="margin:0">Devam etmek için soruyu cevaplayın: <b>${a} × ${b} = ?</b></p>
   <div class="namebox"><input id="pg" inputmode="numeric" aria-label="Cevap"><button class="btn" id="pgo">Tamam</button></div><button class="btn alt" id="bk">⬅ Geri</button></div>`;
-  app.querySelector('#bk').onclick=showLogin;
-  app.querySelector('#pgo').onclick=()=>{if(+app.querySelector('#pg').value!==a*b){app.querySelector('#pg').value='';return}
-    app.innerHTML=`<div class="login"><span class="av big">${p.av}</span><h1>${esc(p.name)}</h1>
-    <div style="display:grid;gap:10px;width:min(340px,100%)"><button class="btn" id="np">🔁 Yeni resimli şifre seç</button><button class="btn alt" id="rp">🔓 Şifreyi kaldır</button><button class="btn alt" id="dp">🗑️ Bu çocuğu ve verilerini sil</button><button class="btn alt" id="bk">⬅ Geri</button></div></div>`;
-    app.querySelector('#bk').onclick=showLogin;
-    app.querySelector('#rp').onclick=()=>{p.pin=null;saveProf();showLogin()};
-    app.querySelector('#np').onclick=()=>pickPin(pin=>{p.pin=pin;saveProf();showLogin()});
-    app.querySelector('#dp').onclick=()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div><b class="big">${esc(p.name)} silinsin mi?</b><p class="small" style="margin:0">Yıldızlar, çıkartmalar ve çalışma geçmişi bu cihazdan silinir. Geri alınamaz.</p><div style="display:flex;gap:8px"><button class="btn" id="y">Sil</button><button class="btn alt" id="n">Vazgeç</button></div></div>`;document.body.appendChild(d);
-      d.querySelector('#n').onclick=()=>d.remove();d.querySelector('#y').onclick=()=>{try{localStorage.removeItem(OLDKEY+'-'+p.id)}catch(e){}PROF=PROF.filter(x=>x!==p);saveProf();d.remove();showLogin()}}}}
+  app.querySelector('#bk').onclick=back||showLogin;const inp=app.querySelector('#pg');inp.focus();
+  const go2=()=>{if(+inp.value!==a*b){inp.value='';inp.focus();return}ok()};app.querySelector('#pgo').onclick=go2;inp.onkeydown=e=>{if(e.key==='Enter')go2()}}
+function parentGate(p){gate(()=>profileMenu(p))}
+function manageProfiles(back){gate(()=>profList(back),back)}
+function profList(back){
+  app.innerHTML=`<div class="login"><h1>⚙️ Profilleri düzenle</h1><div class="plist">${PROF.map((p,i)=>`<button class="prow" data-i="${i}"><span class="av">${p.av}</span><b>${esc(p.name)}</b><small>${p.pin?'🔒 Şifreli':'Şifresiz'}</small><span>›</span></button>`).join('')||'<p class="muted">Henüz çocuk yok.</p>'}</div>
+  <button class="btn alt" id="bk">⬅ Bitti</button></div>`;
+  app.querySelectorAll('.prow').forEach(b=>b.onclick=()=>profileMenu(PROF[+b.dataset.i],()=>profList(back)));
+  app.querySelector('#bk').onclick=back||showLogin}
+function profileMenu(p,back){back=back||showLogin;
+  app.innerHTML=`<div class="login"><span class="av big">${p.av}</span><h1>${esc(p.name)}</h1>
+    <div style="display:grid;gap:10px;width:min(340px,100%)">
+    <div class="namebox"><input id="rn" value="${esc(p.name)}" maxlength="20" aria-label="Ad"><button class="btn alt" id="rns">Adı kaydet</button></div>
+    <div class="avs small">${AVS.map(e=>`<button data-a="${e}" class="${e===p.av?'on':''}">${e}</button>`).join('')}</div>
+    <button class="btn" id="np">🔁 ${p.pin?'Yeni resimli şifre seç':'Resimli şifre koy'}</button>${p.pin?'<button class="btn alt" id="rp">🔓 Şifreyi kaldır</button>':''}
+    <button class="btn alt" id="dp" style="color:var(--bad)">🗑️ Bu çocuğu ve verilerini sil</button><button class="btn alt" id="bk">⬅ Geri</button></div></div>`;
+  const re=()=>profileMenu(p,back);const cur=localStorage.getItem(CKEY)===p.id;
+  const sync=()=>{saveProf();if(cur){S.name=p.name;save();setWho(p)}};
+  app.querySelector('#bk').onclick=back;
+  app.querySelector('#rns').onclick=()=>{const v=app.querySelector('#rn').value.trim();if(v){p.name=v.slice(0,20);sync();re()}};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{p.av=b.dataset.a;sync();re()});
+  const rp=app.querySelector('#rp');if(rp)rp.onclick=()=>{p.pin=null;saveProf();re()};
+  app.querySelector('#np').onclick=()=>pickPin(pin=>{if(pin)p.pin=pin;saveProf();re()});
+  app.querySelector('#dp').onclick=()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div><b class="big">${esc(p.name)} silinsin mi?</b><p class="small" style="margin:0">Yıldızlar, çıkartmalar, robotun kıyafetleri ve çalışma geçmişi bu cihazdan silinir. Geri alınamaz.</p><div style="display:flex;gap:8px"><button class="btn" id="y">Sil</button><button class="btn alt" id="n">Vazgeç</button></div></div>`;document.body.appendChild(d);
+    d.querySelector('#n').onclick=()=>d.remove();
+    d.querySelector('#y').onclick=()=>{try{localStorage.removeItem(OLDKEY+'-'+p.id)}catch(e){}PROF=PROF.filter(x=>x!==p);saveProf();d.remove();if(cur)showLogin();else back()}}}
 function pickPin(done){let got=[];
   const draw=()=>{app.innerHTML=`<div class="login"><h1>🔒 Resimli şifre</h1><p class="muted" style="margin:0">Aklında kalacak 3 resim seç.</p>
     ${padHTML(got)}
@@ -1512,8 +1532,9 @@ function settings(){
   ${sw('tv',S.voice,'🗣️ Sesli yönerge','Sorular ve açıklamalar sesli okunur.')}
   ${sw('tc',S.confirm!==false,'👆 Önce dinle, sonra seç','İlk dokunuşta seçenek sesli tarif edilir, ikinci dokunuşta seçilir.')}
   ${sw('tp',S.parent,'💬 Her sorudan sonra açıklama','Doğru cevapta da çözüm açıklaması gösterilir.')}
-  </div>`;
-  const q=id=>app.querySelector(id);
+  </div>
+  <div class="setl"><button class="set" id="pman2" style="border:0;text-align:left"><span><b>👪 Profilleri düzenle</b><small>Çocuk ekle, adını ya da şifresini değiştir, profili sil.</small></span><span style="font-size:24px">›</span></button></div>`;
+  const q=id=>app.querySelector(id);q('#pman2').onclick=()=>manageProfiles(()=>{const id=localStorage.getItem(CKEY),p=PROF.find(x=>x.id===id);if(p){setWho(p);loginMode(false);go('settings')}else showLogin()});
   q('#tb').onchange=e=>{S.bgm=e.target.checked;save();bgmCheck()};
   q('#bv').oninput=e=>{S.bgmVol=+e.target.value;save();if(bgmG)bgmG.gain.value=S.bgmVol/100*.06};
   q('#tv').onchange=e=>{S.voice=e.target.checked;save()};
