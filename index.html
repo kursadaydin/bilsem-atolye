@@ -60,7 +60,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px 60px}
 .muted{color:var(--soft)}
 .small{font-size:14px}
 </style>
-<header><div class="bar"><button class="logo" id="logo" aria-label="Ana sayfa"><img src="icon.svg" alt="" width="40" height="40" style="border-radius:10px">BİLSEM Atölyesi</button>
+<header><div class="bar"><div class="top"><button class="logo" id="logo" aria-label="Ana sayfa"><img src="icon.svg" alt="" width="40" height="40" style="border-radius:10px">BİLSEM Atölyesi</button><button class="who" id="who" aria-label="Çocuk değiştir" hidden></button></div>
 <nav id="nav"><button data-v="home"><span>🏠</span>Bugün</button><button data-v="gy"><span>🧩</span>Oyunlar</button><button data-v="learn"><span>📚</span>Öğren</button><button data-v="robot"><span>🤖</span>Robotum</button><button data-v="parent"><span>👪</span>Veli</button></nav></div></header>
 
 <style>
@@ -250,6 +250,18 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 nav button{display:inline-flex;gap:6px;align-items:center}nav button span{font-size:20px;line-height:1}
 @media(max-width:600px){nav{justify-content:space-between;overflow:visible;margin:0;padding:0}nav button{flex:1;flex-direction:column;gap:0;padding:4px 2px;font-size:12px;min-height:52px;border-radius:14px}nav button span{font-size:22px}.subtabs>div{padding:6px 10px}.subtabs button{font-size:14px;padding:6px 12px;min-height:38px}}
 @media(min-width:1200px){.subtabs>div{max-width:1240px}}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.who[hidden]{display:none}.who{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;border-radius:999px;padding:3px 12px 3px 3px;min-height:40px}.who span{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px}
+body.nologin #nav,body.nologin #sub{display:none!important}
+.login{display:grid;justify-items:center;gap:14px;text-align:center;padding:10px 0 30px}.login h1{margin:0;font-size:clamp(30px,6vw,46px)}.lbot{width:110px}
+.profs{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:6px}
+.prof{width:140px;display:grid;justify-items:center;gap:4px;padding:16px 8px;border-radius:24px;background:var(--card);border:3px solid var(--line);box-shadow:0 4px 0 rgba(0,0,0,.06);font-size:18px;color:var(--ink)}.prof:hover{border-color:var(--sun)}.prof.add{border-style:dashed}
+.av{font-size:64px;line-height:1.1}.av.big{font-size:90px}
+.dots{display:flex;gap:12px}.dots i{width:56px;height:56px;border-radius:16px;border:3px dashed var(--line);display:grid;place-items:center;font-size:32px;font-style:normal;background:var(--card)}.dots i.on{border:3px solid var(--sun)}
+.dots.shake{animation:botshake .4s 2}
+.pad{display:grid;grid-template-columns:repeat(3,84px);gap:12px}.pad button{height:84px;border-radius:20px;background:var(--card);border:3px solid var(--line);font-size:44px;box-shadow:0 4px 0 rgba(0,0,0,.07)}.pad button:active{transform:translateY(2px)}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:480px}.avs button{font-size:40px;border-radius:18px;border:3px solid var(--line);background:var(--card);aspect-ratio:1}.avs button.on{border-color:var(--coral);background:#fff1e0}
+@media(max-width:600px){.top .logo{font-size:18px}.who{font-size:14px}.prof{width:130px}.avs{grid-template-columns:repeat(4,1fr)}.pad{grid-template-columns:repeat(3,76px)}.pad button{height:76px}}
 </style>
 <div id="sub" class="subtabs" hidden></div><main id="app"><p class="muted">Yükleniyor…</p></main>
 
@@ -1040,10 +1052,16 @@ const DAYS={1:{gy:['pattern','missing','rowrule','odd','err','numseq','assoc'],m
 const DN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 
 /* ================= DURUM ================= */
-const KEY='bilsem-atolye-v1';
-let S={name:'',levels:{},hist:[],voice:true,parent:false,learned:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* Profiller: her çocuğun verisi bu cihazda ayrı saklanır. Şifre resimlidir (3 resim), okuma gerektirmez. */
+const OLDKEY='bilsem-atolye-v1',PKEY='bilsem-profiller',CKEY='bilsem-aktif';
+let KEY=OLDKEY,S={};
+const SDEF=()=>({name:'',levels:{},hist:[],voice:true,parent:false,learned:{}});
+let PROF=[];try{PROF=JSON.parse(localStorage.getItem(PKEY)||'[]')||[]}catch(e){}
+if(!PROF.length){try{const old=localStorage.getItem(OLDKEY);if(old){const o=JSON.parse(old);PROF=[{id:'p1',name:o.name||'Çocuk',av:'🦁',pin:null}];localStorage.setItem(OLDKEY+'-p1',old);localStorage.setItem(PKEY,JSON.stringify(PROF));localStorage.setItem(CKEY,'p1')}}catch(e){}}
+const saveProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}};
+function loadProfile(p){KEY=OLDKEY+'-'+p.id;S=SDEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}S.name=p.name}
+S=SDEF();
+const save=()=>{if(KEY===OLDKEY)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvl=m=>S.levels[m]||1;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
@@ -1064,7 +1082,7 @@ const grpOf=v=>GROUPS.find(g=>g.includes(v))||[v];
 function setNav(v){const g=grpOf(v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',g.includes(b.dataset.v)));
   const sub=document.getElementById('sub');sub.hidden=g.length<2;if(g.length>1){sub.innerHTML=`<div>${g.map(x=>`<button data-v="${x}" class="${x===v?'on':''}">${SUBN[x]}</button>`).join('')}</div>`}}
 document.getElementById('sub').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
-document.getElementById('logo').onclick=()=>go('home');
+document.getElementById('logo').onclick=()=>{if(!document.body.classList.contains('nologin'))go('home')};
 function go(v){setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
   ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
@@ -1093,11 +1111,10 @@ function home(){
   else plan=`<div class="row"><div><b>Öğren</b><div class="small">Sesli, hareketli derslerle konuları tekrar et.</div></div><button class="btn" data-go="learn">İzle</button></div><div class="row"><div><b>Hafta sonu</b><div class="small">Serbest gün: istediğin oyunu seç ya da dinlen.</div></div><button class="btn" data-go="free">Oyun seç</button></div>`;
   plan+=extraRows();
   app.innerHTML=`<section class="hero"><div><div class="hihead">${robot('hbot')}<div><h1>${hi} Bugün ${DN[d]}.</h1><div>${streak()?`<span class="chip fire">🔥 ${streak()} gün üst üste</span>`:''}<span class="chip">⭐ ${S.coins||0}</span><span class="chip">📒 ${(S.stk||[]).length>40?40:new Set(S.stk||[]).size}/40 çıkartma</span></div></div></div><p>Her gün 25 dakika: önce düşünme oyunları, sonra müzik. Sorular her seferinde yeni üretilir ve doğru yaptıkça zorlaşır.</p>
-    <div class="namebox"><input id="nm" placeholder="Çocuğun adı" value="${esc(S.name)}" aria-label="Çocuğun adı"><button class="btn alt" id="nmb">Kaydet</button></div></div>
+    </div>
     <div class="plan"><h2>Bugünün programı</h2>${plan}</div></section>
     <h2 style="font-size:26px">🗺️ Bu haftanın yolculuğu</h2>${weekMap(d)}<h2 style="font-size:26px">Haftalık döngü</h2>
     <div class="week">${weekCards(d)}</div>`;
-  app.querySelector('#nmb').onclick=()=>{S.name=app.querySelector('#nm').value.trim().slice(0,30);save();home()};
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;
     if(g==='surp')return startSurprise();if(g==='race')return startRace();
     if(g==='free')return go('gy');
@@ -1413,6 +1430,64 @@ function raceEnd(){const [c,p]=raceScore();sess=null;const got=award(1);S.coins=
   confetti(120);fanfare();say((c>p?(S.name||'Sen')+' kazandın!':p>c?'Anne baba kazandı!':'Berabere!')+` Skor ${c}, ${p}. Yeni çıkartma: ${stkName(got[0])}.`);
   app.querySelector('#rv').onclick=startRace;app.querySelector('#hm').onclick=()=>go('home')}
 
+
+/* ================= GİRİŞ ================= */
+const AVS=['🦁','🐼','🐰','🦊','🐸','🐶','🐱','🐵','🦄','🐯','🐨','🐧'];
+const PICS=['🍎','🌟','🚗','🐟','🌈','⚽','🍦','🎈','🌻'];
+function loginMode(on){document.body.classList.toggle('nologin',on);if(on){document.getElementById('sub').hidden=true;sess=null;bgmHold=false}}
+function setWho(p){const w=document.getElementById('who');w.hidden=!p;if(p)w.innerHTML=`<span>${p.av}</span>${esc(p.name)}`}
+document.getElementById('who').onclick=()=>showLogin();
+function boot(){const id=localStorage.getItem(CKEY),p=PROF.find(x=>x.id===id);if(p)enter(p);else showLogin()}
+function enter(p){try{localStorage.setItem(CKEY,p.id)}catch(e){}loadProfile(p);applyTheme();setWho(p);loginMode(false);go('home')}
+function showLogin(){try{speechSynthesis.cancel()}catch(e){}loginMode(true);setWho(null);try{localStorage.removeItem(CKEY)}catch(e){}
+  S=SDEF();KEY=OLDKEY;applyTheme();
+  app.innerHTML=`<div class="login">${robot('lbot')}<h1>Kim oynuyor?</h1><p class="muted" style="margin:0">Resmine dokun.</p>
+  <div class="profs">${PROF.map((p,i)=>`<button class="prof" data-p="${i}"><span class="av">${p.av}</span><b>${esc(p.name)}</b>${p.pin?'<small>🔒</small>':''}</button>`).join('')}
+  <button class="prof add" id="padd"><span class="av">➕</span><b>Yeni çocuk</b></button></div></div>`;
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PROF[+b.dataset.p];say(p.name);if(p.pin)pinPad(p);else enter(p)});
+  app.querySelector('#padd').onclick=()=>newProfile()}
+const padHTML=got=>`<div class="dots">${[0,1,2].map(i=>`<i class="${i<got.length?'on':''}">${got[i]||''}</i>`).join('')}</div><div class="pad">${PICS.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`;
+function beep(n){const a=ac();if(a)tone(523+n*130,a.currentTime+.02,.2)}
+function pinPad(p){let got=[];
+  const draw=()=>{app.innerHTML=`<div class="login"><span class="av big">${p.av}</span><h1>${esc(p.name)}</h1><p class="muted" style="margin:0">Resimli şifrene sırayla dokun.</p>
+    ${padHTML(got)}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn alt" id="bk">⬅ Geri</button><button class="btn alt small" id="fg">Şifremi unuttum</button></div></div>`;
+    app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(got.length>=3)return;got.push(b.dataset.e);beep(got.length);draw();
+      if(got.length<3)return;
+      if(got.join()===p.pin.join())setTimeout(()=>enter(p),300);
+      else{app.querySelector('.dots').classList.add('shake');say('Olmadı, bir daha dene.');setTimeout(()=>{got=[];draw()},900)}});
+    app.querySelector('#bk').onclick=showLogin;app.querySelector('#fg').onclick=()=>parentGate(p)};
+  draw()}
+function parentGate(p){const a=6+R(4),b=6+R(4);
+  app.innerHTML=`<div class="login"><h1>👪 Büyükler için</h1><p style="margin:0">Devam etmek için soruyu cevaplayın: <b>${a} × ${b} = ?</b></p>
+  <div class="namebox"><input id="pg" inputmode="numeric" aria-label="Cevap"><button class="btn" id="pgo">Tamam</button></div><button class="btn alt" id="bk">⬅ Geri</button></div>`;
+  app.querySelector('#bk').onclick=showLogin;
+  app.querySelector('#pgo').onclick=()=>{if(+app.querySelector('#pg').value!==a*b){app.querySelector('#pg').value='';return}
+    app.innerHTML=`<div class="login"><span class="av big">${p.av}</span><h1>${esc(p.name)}</h1>
+    <div style="display:grid;gap:10px;width:min(340px,100%)"><button class="btn" id="np">🔁 Yeni resimli şifre seç</button><button class="btn alt" id="rp">🔓 Şifreyi kaldır</button><button class="btn alt" id="dp">🗑️ Bu çocuğu ve verilerini sil</button><button class="btn alt" id="bk">⬅ Geri</button></div></div>`;
+    app.querySelector('#bk').onclick=showLogin;
+    app.querySelector('#rp').onclick=()=>{p.pin=null;saveProf();showLogin()};
+    app.querySelector('#np').onclick=()=>pickPin(pin=>{p.pin=pin;saveProf();showLogin()});
+    app.querySelector('#dp').onclick=()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div><b class="big">${esc(p.name)} silinsin mi?</b><p class="small" style="margin:0">Yıldızlar, çıkartmalar ve çalışma geçmişi bu cihazdan silinir. Geri alınamaz.</p><div style="display:flex;gap:8px"><button class="btn" id="y">Sil</button><button class="btn alt" id="n">Vazgeç</button></div></div>`;document.body.appendChild(d);
+      d.querySelector('#n').onclick=()=>d.remove();d.querySelector('#y').onclick=()=>{try{localStorage.removeItem(OLDKEY+'-'+p.id)}catch(e){}PROF=PROF.filter(x=>x!==p);saveProf();d.remove();showLogin()}}}}
+function pickPin(done){let got=[];
+  const draw=()=>{app.innerHTML=`<div class="login"><h1>🔒 Resimli şifre</h1><p class="muted" style="margin:0">Aklında kalacak 3 resim seç.</p>
+    ${padHTML(got)}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${got.length===3?'<button class="btn" id="ok">✓ Bu şifre olsun</button>':''}${got.length?'<button class="btn alt" id="cl">↺ Baştan</button>':''}<button class="btn alt" id="none">Şifresiz devam</button></div></div>`;
+    app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(got.length<3){got.push(b.dataset.e);beep(got.length);draw()}});
+    const ok=app.querySelector('#ok');if(ok)ok.onclick=()=>done(got);const cl=app.querySelector('#cl');if(cl)cl.onclick=()=>{got=[];draw()};
+    app.querySelector('#none').onclick=()=>done(null)};
+  say('Aklında kalacak üç resim seç.');draw()}
+function newProfile(){let av=AVS[PROF.length%AVS.length];
+  const draw=()=>{const nm=app.querySelector('#pn')?.value||'';app.innerHTML=`<div class="login"><h1>➕ Yeni çocuk</h1><p class="muted" style="margin:0">Bir hayvan seç.</p>
+    <div class="avs">${AVS.map(e=>`<button data-a="${e}" class="${e===av?'on':''}">${e}</button>`).join('')}</div>
+    <div class="namebox"><input id="pn" placeholder="Çocuğun adı" maxlength="20" aria-label="Çocuğun adı" value="${esc(nm)}"><button class="btn" id="go">Devam ➜</button></div><button class="btn alt" id="bk">⬅ Geri</button></div>`;
+    app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{av=b.dataset.a;draw()});
+    app.querySelector('#bk').onclick=showLogin;
+    app.querySelector('#go').onclick=()=>{const name=app.querySelector('#pn').value.trim();if(!name){app.querySelector('#pn').focus();return}
+      pickPin(pin=>{const p={id:'p'+Date.now().toString(36),name,av,pin};PROF.push(p);saveProf();enter(p)})}};
+  say('Bir hayvan seç.');draw()}
+
 /* ================= FON MÜZİĞİ ================= */
 /* Çok hafif, yumuşak bir ezgi döngüsü. Müzik sorularında ve müzik derslerinde susar ki sesler karışmasın. */
 let bgmT=null,bgmG=null,bgmStep=0,bgmHold=false;
@@ -1465,7 +1540,7 @@ function parent(){
 }
 
 window.__gens=MODS;
-go('home');
+boot();
 }
 </script>
 </body>
