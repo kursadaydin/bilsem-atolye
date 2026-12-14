@@ -61,7 +61,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px 60px}
 .small{font-size:14px}
 </style>
 <header><div class="bar"><button class="logo" id="logo" aria-label="Ana sayfa"><img src="icon.svg" alt="" width="40" height="40" style="border-radius:10px">BİLSEM Atölyesi</button>
-<nav id="nav"><button data-v="home">Bugün</button><button data-v="gy">Genel yetenek</button><button data-v="mu">Müzik</button><button data-v="learn">Öğren</button><button data-v="album">📒 Albüm</button><button data-v="exam">Tablet provası</button><button data-v="parent">Veli paneli</button><button data-v="settings">⚙️ Ayarlar</button></nav></div></header>
+<nav id="nav"><button data-v="home">Bugün</button><button data-v="gy">Genel yetenek</button><button data-v="mu">Müzik</button><button data-v="learn">Öğren</button><button data-v="album">📒 Albüm</button><button data-v="robot">🤖 Robotum</button><button data-v="exam">Tablet provası</button><button data-v="parent">Veli paneli</button><button data-v="settings">⚙️ Ayarlar</button></nav></div></header>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:26px}
@@ -219,6 +219,30 @@ body.talking .bot .mh,body.talking .bot .ms{display:none}
 .wmap{width:100%;height:auto;display:block;margin:8px 0 20px}.wmap.v{display:none;max-width:380px;margin-inline:auto}
 .wmap g[data-say]{cursor:pointer}
 @media(max-width:600px){.wmap.h{display:none}.wmap.v{display:block}.hbot{width:70px}.qbot{width:44px}.fbot{width:96px}.abot{width:66px}}
+
+/* temalar */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.13;background-size:130px 130px}
+:root[data-th=dino]{--main:#1f6b45;--coral:#ff7a3d;--bg:light-dark(#eef8e6,#12261b)}
+:root[data-th=dino] body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Ctext x='12' y='48' font-size='30'%3E🦕%3C/text%3E%3Ctext x='76' y='112' font-size='30'%3E🌿%3C/text%3E%3C/svg%3E")}
+:root[data-th=uzay]{--main:#3a1c71;--coral:#ff5fa2;--bg:light-dark(#eef0ff,#120d2e)}
+:root[data-th=uzay] body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Ctext x='12' y='48' font-size='30'%3E🪐%3C/text%3E%3Ctext x='76' y='112' font-size='30'%3E⭐%3C/text%3E%3C/svg%3E")}
+:root[data-th=deniz]{--main:#0b5c8a;--coral:#ff7f50;--bg:light-dark(#e8f6fb,#0b2233)}
+:root[data-th=deniz] body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Ctext x='12' y='48' font-size='30'%3E🐠%3C/text%3E%3Ctext x='76' y='112' font-size='30'%3E🐚%3C/text%3E%3C/svg%3E")}
+:root[data-th=prenses]{--main:#9b2f7d;--coral:#ff6fa5;--bg:light-dark(#fff0f6,#2a0f24)}
+:root[data-th=prenses] body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Ctext x='12' y='48' font-size='30'%3E👑%3C/text%3E%3Ctext x='76' y='112' font-size='30'%3E🦄%3C/text%3E%3C/svg%3E")}
+:root[data-th=araba]{--main:#2d3748;--coral:#e53e3e;--bg:light-dark(#f2f4f7,#151a22)}
+:root[data-th=araba] body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Ctext x='12' y='48' font-size='30'%3E🚗%3C/text%3E%3Ctext x='76' y='112' font-size='30'%3E🚦%3C/text%3E%3C/svg%3E")}
+.race{display:flex;gap:14px;justify-content:center}.race div{background:var(--card);border-radius:18px;padding:12px 26px;display:grid;justify-items:center;border:3px solid var(--line)}.race span{font-size:52px;font-weight:800;font-family:"Baloo 2";line-height:1.1}
+.turn{border-radius:14px;padding:8px 14px;font-weight:800;font-size:18px;text-align:center;margin:8px 0;color:#1c1f4a}.turn.c{background:#d9f5df}.turn.p{background:#ece0ff}
+.shopwrap{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:18px;align-items:start}
+.shopbot{position:sticky;top:10px;background:var(--card);border-radius:24px;padding:16px;display:grid;justify-items:center;gap:8px}.shopbot .bot{width:min(190px,100%)}
+.coins{font-size:22px;font-weight:800;font-family:"Baloo 2"}
+.shopsec{background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:12px}.shopsec h2{font-size:21px;margin:0 0 10px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.item{border-radius:16px;border:3px solid var(--line);background:var(--bg);padding:8px 4px;display:grid;justify-items:center;gap:2px;font-weight:800;font-size:14px;color:var(--ink);min-height:96px}
+.item .e{font-size:36px;line-height:1.2}.item.on{border-color:#2fbf71;background:#e8faef;color:#1c1f4a}.item.sel{border-color:var(--coral);transform:scale(1.05)}.item.lock{opacity:.75}
+.item .sw{width:36px;height:36px;border-radius:50%;border:3px solid #2b2d8e;margin:3px 0}
+@media(max-width:600px){.shopwrap{grid-template-columns:1fr}.shopbot{position:static;grid-template-columns:110px 1fr;justify-items:start;align-items:center}.shopbot .bot{width:110px}.race div{padding:10px 16px}}
 </style>
 <main id="app"><p class="muted">Yükleniyor…</p></main>
 
@@ -1030,7 +1054,7 @@ let view='home',sess=null;
 function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 document.getElementById('logo').onclick=()=>go('home');
 function go(v){setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
-  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
+  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 
 function starsFor(m){const l=lvl(m);return '★'.repeat(l)+'☆'.repeat(3-l)+' '+['Basit','Kolay','Zor'][l-1]}
@@ -1055,13 +1079,15 @@ function home(){
   else if(p&&p.exam)plan=`<div class="row"><div><b>Tablet provası</b><div class="small">Karışık 12 soru, sınavdaki gibi cevaplar sonunda</div></div><button class="btn" data-go="exam">Başla</button></div>
     <div class="row"><div><b>Müzik karışık</b><div class="small">4 farklı müzik oyunu · 6 soru</div></div><button class="btn" data-go="mu">Başla</button></div>`;
   else plan=`<div class="row"><div><b>Öğren</b><div class="small">Sesli, hareketli derslerle konuları tekrar et.</div></div><button class="btn" data-go="learn">İzle</button></div><div class="row"><div><b>Hafta sonu</b><div class="small">Serbest gün: istediğin oyunu seç ya da dinlen.</div></div><button class="btn" data-go="free">Oyun seç</button></div>`;
-  app.innerHTML=`<section class="hero"><div><div class="hihead">${robot('hbot')}<div><h1>${hi} Bugün ${DN[d]}.</h1><div>${streak()?`<span class="chip fire">🔥 ${streak()} gün üst üste</span>`:''}<span class="chip">📒 ${(S.stk||[]).length>40?40:new Set(S.stk||[]).size}/40 çıkartma</span></div></div></div><p>Her gün 25 dakika: önce düşünme oyunları, sonra müzik. Sorular her seferinde yeni üretilir ve doğru yaptıkça zorlaşır.</p>
+  plan+=extraRows();
+  app.innerHTML=`<section class="hero"><div><div class="hihead">${robot('hbot')}<div><h1>${hi} Bugün ${DN[d]}.</h1><div>${streak()?`<span class="chip fire">🔥 ${streak()} gün üst üste</span>`:''}<span class="chip">⭐ ${S.coins||0}</span><span class="chip">📒 ${(S.stk||[]).length>40?40:new Set(S.stk||[]).size}/40 çıkartma</span></div></div></div><p>Her gün 25 dakika: önce düşünme oyunları, sonra müzik. Sorular her seferinde yeni üretilir ve doğru yaptıkça zorlaşır.</p>
     <div class="namebox"><input id="nm" placeholder="Çocuğun adı" value="${esc(S.name)}" aria-label="Çocuğun adı"><button class="btn alt" id="nmb">Kaydet</button></div></div>
     <div class="plan"><h2>Bugünün programı</h2>${plan}</div></section>
     <h2 style="font-size:26px">🗺️ Bu haftanın yolculuğu</h2>${weekMap(d)}<h2 style="font-size:26px">Haftalık döngü</h2>
     <div class="week">${weekCards(d)}</div>`;
   app.querySelector('#nmb').onclick=()=>{S.name=app.querySelector('#nm').value.trim().slice(0,30);save();home()};
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;
+    if(g==='surp')return startSurprise();if(g==='race')return startRace();
     if(g==='free')return go('gy');
     if(g==='learn')return go('learn');
     if(g==='exam')return startExam();
@@ -1090,12 +1116,12 @@ let cur=null;
 function setPrompt(t){const h=app.querySelector('.prompt h2');if(h)h.textContent=t;say(t)}
 function nextQ(){
   if(sess.i>=sess.list.length)return finish();
-  const m=sess.list[sess.i];let q;try{q=MODS[m].g(sess.fix||lvl(m))}catch(e){console.error(e);q=MODS.pattern.g(1)}
+  const m=sess.list[sess.i];let q;try{q=MODS[m].g(sess.mode==='race'&&sess.i%2?3:(sess.fix||lvl(m)))}catch(e){console.error(e);q=MODS.pattern.g(1)}
   cur={m,q};
   bgmCheck();
   const n=sess.list.length;
   app.innerHTML=`<div class="q"><div class="qtop"><b>${esc(sess.title)} · ${sess.i+1}/${n}</b><div class="prog"><i style="width:${sess.i/n*100}%"></i></div><button class="btn alt small" id="qx">Bitir</button></div>
-  <div class="prompt">${robot('qbot')}<button class="spk" id="spk" aria-label="Yönergeyi dinle"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#2b2d8e"/><path d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.5 3 10.5 0 13" stroke="#2b2d8e" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><h2>${esc(q.prompt)}</h2></div>
+  ${sess.mode==='race'?raceBar():''}<div class="prompt">${robot('qbot')}<button class="spk" id="spk" aria-label="Yönergeyi dinle"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#2b2d8e"/><path d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.5 3 10.5 0 13" stroke="#2b2d8e" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><h2>${esc(q.prompt)}</h2></div>
   <div class="stem" id="stem">${q.stem||''}</div>
   <div class="opts ${q.wide?'wide':''}" id="opts"${q.cols?` style="grid-template-columns:repeat(${q.cols},minmax(0,1fr))"`:''}>${(q.opts||[]).map((o,i)=>`<button class="opt" data-i="${i}" aria-label="Seçenek ${q.fixed?i+1:'ABCDEF'[i]}">${q.fixed?'':`<i class="lt">${'ABCDEF'[i]}</i>`}${o}</button>`).join('')}</div>
   <div class="fb" id="fb"></div></div>`;
@@ -1104,7 +1130,7 @@ function nextQ(){
   app.querySelector('#qx').onclick=()=>{if(sess.res.length)finish();else go(view)};
   if(!q.opts||!q.opts.length)opts.style.display='none';
   /* aynı tür soru bu oturumda bir kez okunur; tekrar duymak için hoparlör */
-  const hk=m+'|'+q.prompt;if(!sess.heard)sess.heard={};if(!sess.heard[hk]){sess.heard[hk]=1;say(q.speak||q.prompt)}else{lastSaid=q.speak||q.prompt;speechSynthesis&&speechSynthesis.cancel()}
+  if(sess.mode==='race')say(sess.i%2?'Anne baba sırası.':'Senin sıran.');const hk=m+'|'+q.prompt;if(!sess.heard)sess.heard={};if(!sess.heard[hk]){sess.heard[hk]=1;say(q.speak||q.prompt,sess.mode==='race')}else{lastSaid=q.speak||q.prompt;speechSynthesis&&speechSynthesis.cancel()}
   let answered=false;
   const record=(ok,picked)=>{sess.res.push({m,ok});
     if(sess.mode==='exam'){sess.i++;setTimeout(nextQ,picked==null?0:250);return}
@@ -1126,6 +1152,7 @@ function nextQ(){
     record(ok,i)};
 }
 function finish(){
+  if(sess.mode==='race')return raceEnd();
   const res=sess.res;const tot=res.length,cor=res.filter(r=>r.ok).length;
   const by={};res.forEach(r=>{(by[r.m]=by[r.m]||{c:0,t:0}).t++;if(r.ok)by[r.m].c++});
   const changes=[];
@@ -1133,14 +1160,14 @@ function finish(){
   for(const m in by)S.hist.push({d:new Date().toLocaleDateString('tr-TR'),m,c:by[m].c,t:by[m].t,ex:sess.mode==='exam'});
   S.hist=S.hist.slice(-300);save();
   const st=cor/tot>=.85?3:cor/tot>=.6?2:cor/tot>=.3?1:0;
-  const done=sess;sess=null;const got=tot>=3?award(st===3?2:1):[],sk=streak();
+  const done=sess;sess=null;const got=tot>=3?award(st===3?2:1):[],sk=streak();const earn=st+1+(done.mode==='surprise'?3:0);S.coins=(S.coins||0)+earn;if(done.mode==='surprise')S.surp=dkey(new Date());save();
   app.innerHTML=`<div class="res">${robot('fbot'+(st>=2?' dance':''))}<h1>${st>=2?'Tebrikler'+(S.name?', '+esc(S.name):'')+'!':'Güzel çalıştın!'}</h1><div class="bigstars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
-  <p class="big">${tot} sorudan ${cor} doğru</p>${got.length?`<div class="newstk"><b>🎁 Yeni çıkartma!</b><div>${got.map(e=>`<span class="stk" data-say="${esc(stkName(e))}">${e}</span>`).join('')}</div></div>`:''}${sk>1?`<span class="chip fire">🔥 ${sk} gün üst üste çalıştın!</span>`:''}
+  <p class="big">${tot} sorudan ${cor} doğru</p>${got.length?`<div class="newstk"><b>🎁 Yeni çıkartma!</b><div>${got.map(e=>`<span class="stk" data-say="${esc(stkName(e))}">${e}</span>`).join('')}</div></div>`:''}<span class="chip">⭐ +${earn} yıldız</span>${sk>1?`<span class="chip fire">🔥 ${sk} gün üst üste çalıştın!</span>`:''}
   <table class="stack" style="max-width:520px"><thead><tr><th>Oyun</th><th>Doğru</th><th>Seviye</th></tr></thead><tbody>${Object.keys(by).map(m=>`<tr><td>${MODS[m].n}</td><td>${by[m].c}/${by[m].t}</td><td class="stars">${starsFor(m)}</td></tr>`).join('')}</tbody></table>
   ${changes.length?`<p class="small">${changes.map(esc).join('<br>')}</p>`:''}
   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="ag">Tekrar oyna</button><button class="btn alt" id="alb">📒 Albüm</button><button class="btn alt" id="hm">Ana sayfa</button></div></div>`;
   say(`${st>=2?'Tebrikler!':'Güzel çalıştın!'} ${cor} doğru, ${st} yıldız.`);if(got.length)say('Yeni çıkartma kazandın: '+got.map(stkName).join(' ve ')+'!',true);
-  app.querySelector('#ag').onclick=()=>start(done.mods,done.list.length,done.mode,done.title);
+  app.querySelector('#ag').onclick=()=>start(done.mods,done.list.length,done.mode==='surprise'?'practice':done.mode,done.title);
   app.querySelector('#hm').onclick=()=>go('home');app.querySelector('#alb').onclick=()=>go('album');if(st>=2){confetti(120);fanfare()}else if(got.length)fanfare();
 }
 
@@ -1299,7 +1326,7 @@ const ROBOT=`<line x1="60" y1="10" x2="60" y2="24" stroke="#2b2d8e" stroke-width
 <path class="al" d="M32 100Q16 106 14 120" stroke="#2b2d8e" stroke-width="7" fill="none" stroke-linecap="round"/><path class="ar" d="M88 100Q104 106 106 120" stroke="#2b2d8e" stroke-width="7" fill="none" stroke-linecap="round"/>
 <rect x="30" y="90" width="60" height="42" rx="15" fill="#ffc93c" stroke="#2b2d8e" stroke-width="4"/>
 <circle cx="60" cy="110" r="8" fill="#ff6b4a" stroke="#2b2d8e" stroke-width="3"/>`;
-const robot=(cls='')=>`<span class="bot ${cls}" aria-hidden="true"><svg viewBox="0 0 120 140">${ROBOT}</svg></span>`;
+const robot=(cls='')=>`<span class="bot ${cls}" aria-hidden="true"><svg viewBox="0 0 120 140">${robotInner()}</svg></span>`;
 function botMood(ok){const b=app.querySelector('.qbot');if(!b)return;b.classList.remove('happy','sad');void b.offsetWidth;b.classList.add(ok?'happy':'sad')}
 setInterval(()=>{try{document.body.classList.toggle('talking',!!speechSynthesis.speaking)}catch(e){}},150);
 function confetti(n=30){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const box=document.createElement('div');box.className='confetti';const cs=['#ff6b4a','#ffc93c','#4fd18b','#3b7dd8','#8e5cc9','#ff8fab'];
@@ -1327,8 +1354,52 @@ function weekMap(d){const ST=[['🌳','Orman'],['🏝️','Ada'],['⛰️','Dağ
     s+=`<path d="${path}" fill="none" stroke="#f3e2b3" stroke-width="24" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#c9a96a" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round"/>`;
     P.forEach(([x,y],k)=>{const i=k+1,done=dayDone(i),today=i===d;
       s+=`<g data-say="${DN[i]}. ${ST[k][1]} durağı.${done?' Tamamlandı!':''}"><circle cx="${x}" cy="${y}" r="46" fill="${WCOL[i]}" stroke="${today?'#ff6b4a':'#fff'}" stroke-width="${today?8:5}"/><text x="${x}" y="${y+16}" font-size="46" text-anchor="middle">${ST[k][0]}</text><text x="${vert&&k<4?(x<180?x+58:x-58):x}" y="${vert&&k<4?y+8:y+76}" font-size="22" font-weight="800" text-anchor="${vert&&k<4?(x<180?'start':'end'):'middle'}" fill="#2b2d8e" font-family="Baloo 2,sans-serif">${DN[i]}</text>${done?`<circle cx="${x+36}" cy="${y-36}" r="16" fill="#2fbf71" stroke="#fff" stroke-width="3"/><path d="M${x+28} ${y-36}l6 6 10-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`:''}</g>`});
-    const [rx,ry]=P[here-1];s+=`<g class="mapbot"><svg x="${rx-32}" y="${ry-126}" width="64" height="76" viewBox="0 0 120 140">${ROBOT}</svg></g></svg>`;return s};
+    const [rx,ry]=P[here-1];s+=`<g class="mapbot"><svg x="${rx-32}" y="${ry-126}" width="64" height="76" viewBox="0 0 120 140">${robotInner()}</svg></g></svg>`;return s};
   return one([[100,205],[300,165],[500,215],[700,165],[900,205]],1000,300,'h',0)+one([[100,160],[260,262],[100,364],[260,466],[180,568]],360,660,'v',1)}
+
+
+/* ================= ROBOTUM, SÜRPRİZ, YARIŞ, TEMA ================= */
+const SHOP=[
+ {k:'col',v:'#6cb6ff',n:'Mavi boya',p:5},{k:'col',v:'#6fdc8c',n:'Yeşil boya',p:5},{k:'col',v:'#ff9cc7',n:'Pembe boya',p:5},{k:'col',v:'#b99cff',n:'Mor boya',p:8},{k:'col',v:'#ff8a5b',n:'Turuncu boya',p:8},{k:'col',v:'#d9dde8',n:'Gümüş boya',p:12},
+ {k:'hat',v:'🧢',n:'Şapka',p:8},{k:'hat',v:'🎀',n:'Fiyonk',p:8},{k:'hat',v:'🎩',n:'Silindir şapka',p:12},{k:'hat',v:'🎓',n:'Mezuniyet kepi',p:15},{k:'hat',v:'👑',n:'Taç',p:25},
+ {k:'eye',v:'👓',n:'Gözlük',p:6},{k:'eye',v:'🕶️',n:'Güneş gözlüğü',p:12},{k:'eye',v:'🥽',n:'Dalgıç gözlüğü',p:15},
+ {k:'hand',v:'🎈',n:'Balon',p:5},{k:'hand',v:'🍦',n:'Dondurma',p:6},{k:'hand',v:'⚽',n:'Top',p:8},{k:'hand',v:'🌻',n:'Çiçek',p:8},{k:'hand',v:'🪄',n:'Sihirli değnek',p:18}];
+const SECS=[['col','🎨 Boyalar'],['hat','🎩 Şapkalar'],['eye','👓 Gözlükler'],['hand','🎈 Elinde']];
+const THEMES=[['','Klasik','🎨'],['dino','Dinozor','🦕'],['uzay','Uzay','🚀'],['deniz','Deniz','🐠'],['prenses','Prenses','👑'],['araba','Arabalar','🚗']];
+function robotInner(){const w=S.wear||{};let s=ROBOT;if(w.col)s=s.split('fill="#ffc93c"').join(`fill="${w.col}"`);
+  if(w.eye)s+=`<text x="60" y="64" font-size="44" text-anchor="middle">${w.eye}</text>`;
+  if(w.hat)s+=`<text x="60" y="30" font-size="50" text-anchor="middle">${w.hat}</text>`;
+  if(w.hand)s+=`<text x="112" y="138" font-size="34" text-anchor="middle">${w.hand}</text>`;return s}
+function applyTheme(){document.documentElement.dataset.th=S.theme||'';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--main').trim()||'#2b2d8e'}
+applyTheme();
+function shop(){S.own=S.own||[];S.wear=S.wear||{};let selI=-1;
+  const draw=()=>{app.innerHTML=`<h1 style="font-size:clamp(28px,5vw,42px);margin:0 0 10px">🤖 Robotum</h1><div class="shopwrap"><div class="shopbot">${robot('sbot')}<div><div class="coins">⭐ ${S.coins||0} yıldız</div><p class="small muted" style="margin:0">Oyunları bitirdikçe yıldız kazanırsın. Bir şeye dokun, dinle; almak için bir daha dokun.</p></div></div><div>
+    ${SECS.map(([k,t])=>`<section class="shopsec"><h2>${t}</h2><div class="items">${SHOP.map((it,i)=>it.k!==k?'':(()=>{const own=S.own.includes(it.n),on=S.wear[k]===it.v;
+      return `<button class="item ${on?'on':''} ${own?'':'lock'} ${selI===i?'sel':''}" data-i="${i}">${k==='col'?`<i class="sw" style="background:${it.v}"></i>`:`<span class="e">${it.v}</span>`}<span>${on?'✓ Giyili':own?'Giy':'⭐ '+it.p}</span></button>`})()).join('')}</div></section>`).join('')}
+    <section class="shopsec"><h2>🖼️ Tema</h2><div class="items">${THEMES.map(([k,n,e])=>`<button class="item ${(S.theme||'')===k?'on':''}" data-th="${k}"><span class="e">${e}</span><span>${n}</span></button>`).join('')}</div></section></div></div>`;
+    app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;save();applyTheme();say(THEMES.find(t=>t[0]===S.theme)[1]+' teması.');draw()});
+    app.querySelectorAll('.item[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=SHOP[i],own=S.own.includes(it.n);
+      if(own){S.wear[it.k]=S.wear[it.k]===it.v?undefined:it.v;save();say(S.wear[it.k]?it.n+' giyildi.':it.n+' çıkarıldı.');selI=-1;draw();return}
+      if(selI!==i){selI=i;say(`${it.n}. ${it.p} yıldız. ${(S.coins||0)>=it.p?'Almak için bir daha dokun.':'Biraz daha yıldız toplamalısın.'}`);draw();return}
+      if((S.coins||0)<it.p){say('Biraz daha yıldız toplamalısın. Hadi oyun oynayalım!');return}
+      S.coins-=it.p;S.own.push(it.n);S.wear[it.k]=it.v;save();selI=-1;draw();confetti(50);fanfare();say(it.n+' senin oldu!');
+      const b2=app.querySelector('.sbot');b2&&b2.classList.add('happy')})};
+  draw()}
+function extraRows(){const sd=S.surp===dkey(new Date());
+  return `<div class="row"><div><b>🎁 Günün sürprizi</b><div class="small">${sd?'Bugünkü sürpriz açıldı. Yarın yenisi!':'3 gizemli soru: +3 ⭐ ve çıkartma'}</div></div>${sd?'<span class="chip">✓</span>':'<button class="btn" data-go="surp">Aç</button>'}</div>
+  <div class="row"><div><b>👨‍👧 Anne-baba ile yarış</b><div class="small">Sırayla 5'er soru. Büyüklere zor sorular gelir!</div></div><button class="btn" data-go="race">Yarış</button></div>`}
+function startSurprise(){const gy=Object.keys(MODS).filter(m=>MODS[m].a==='gy');start(pickN(gy,3),3,'surprise','🎁 Günün sürprizi')}
+function startRace(){lessonTok++;const gy=Object.keys(MODS).filter(m=>MODS[m].a==='gy'&&!['memory','seqmem','pairs'].includes(m));const ms=pickN(gy,5);
+  sess={mods:ms,mode:'race',title:'👨‍👧 Yarış',list:ms.flatMap(m=>[m,m]),i:0,res:[]};nextQ()}
+function raceScore(){let c=0,p=0;sess.res.forEach((x,i)=>{if(x.ok){if(i%2)p++;else c++}});return [c,p]}
+function raceBar(){const [c,p]=raceScore(),pt=sess.i%2,nm=esc(S.name||'Çocuk');return `<div class="turn ${pt?'p':'c'}">${pt?'👤 Anne-baba sırası':'🧒 '+nm+' sırası'} <span style="opacity:.75">· ${nm} ${c} – ${p} Anne-baba</span></div>`}
+function raceEnd(){const [c,p]=raceScore();sess=null;const got=award(1);S.coins=(S.coins||0)+2;save();const nm=esc(S.name||'Çocuk');
+  const win=c>p?`🏆 ${nm} kazandı!`:p>c?'🏆 Anne-baba kazandı!':'🤝 Berabere!';
+  app.innerHTML=`<div class="res">${robot('fbot dance')}<h1>${win}</h1><div class="race"><div><b>🧒 ${nm}</b><span>${c}</span></div><div><b>👤 Anne-baba</b><span>${p}</span></div></div>
+  <div class="newstk"><b>🎁 Yeni çıkartma!</b><div>${got.map(e=>`<span class="stk" data-say="${esc(stkName(e))}">${e}</span>`).join('')}</div></div><span class="chip">⭐ +2 yıldız</span>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="rv">Rövanş</button><button class="btn alt" id="hm">Ana sayfa</button></div></div>`;
+  confetti(120);fanfare();say((c>p?(S.name||'Sen')+' kazandın!':p>c?'Anne baba kazandı!':'Berabere!')+` Skor ${c}, ${p}. Yeni çıkartma: ${stkName(got[0])}.`);
+  app.querySelector('#rv').onclick=startRace;app.querySelector('#hm').onclick=()=>go('home')}
 
 /* ================= FON MÜZİĞİ ================= */
 /* Çok hafif, yumuşak bir ezgi döngüsü. Müzik sorularında ve müzik derslerinde susar ki sesler karışmasın. */
