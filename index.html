@@ -7,7 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BİLSEM">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23ffc93c'/%3E%3Ctext x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='%232b2d8e' font-family='sans-serif'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>BİLSEM hazırlık atölyesi</title>
 <meta name="claude:search" content="Birinci sınıf öğrencileri için BİLSEM genel yetenek ve müzik hazırlık uygulaması. Çocuk tablet sınavına benzer şekilde örüntü, matris, 3x3 kural matrisi, görsel hafıza, eksik parça ve desen boşluğu, küp sayma, ayna, şifre, analoji, üst üste koyma ve terazi sorularını dokunarak çözer; müzikte ezgi karşılaştırma, ince-kalın ses, ritim seçme, davulla ritim tekrarı ve piyanoyla ezgi tekrarı; tüm yönergeler, geri bildirimler ve sonuçlar sesli okunur yapar. Sorular her seferinde yeniden üretilir, seviye kendiliğinden ayarlanır, veli paneli ilerlemeyi gösterir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +60,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px 60px}
 .muted{color:var(--soft)}
 .small{font-size:14px}
 </style>
-<header><div class="bar"><button class="logo" id="logo" aria-label="Ana sayfa"><i>B</i>BİLSEM Atölyesi</button>
+<header><div class="bar"><button class="logo" id="logo" aria-label="Ana sayfa"><img src="icon.svg" alt="" width="40" height="40" style="border-radius:10px">BİLSEM Atölyesi</button>
 <nav id="nav"><button data-v="home">Bugün</button><button data-v="gy">Genel yetenek</button><button data-v="mu">Müzik</button><button data-v="learn">Öğren</button><button data-v="exam">Tablet provası</button><button data-v="parent">Veli paneli</button><button data-v="settings">⚙️ Ayarlar</button></nav></div></header>
 
 <style>
@@ -1230,7 +1233,9 @@ function bgmNote(f,t,d){const a=AC;const o=a.createOscillator(),g=a.createGain()
 function bgmOn(){const a=ac();if(!a||bgmT)return;if(!bgmG){bgmG=a.createGain();bgmG.connect(a.destination)}bgmG.gain.value=(S.bgmVol??30)/100*.06;
   bgmT=setInterval(()=>{if(!AC)return;const t=AC.currentTime+.05,ch=BGM[Math.floor(bgmStep/4)%BGM.length],n=ch[bgmStep%4];bgmNote(261.63*Math.pow(2,n/12),t,1.6);if(bgmStep%4===0)bgmNote(130.81*Math.pow(2,ch[0]/12),t,3);bgmStep++},650)}
 function bgmOff(){if(bgmT){clearInterval(bgmT);bgmT=null}}
-function bgmCheck(){const muQ=sess&&cur&&MODS[cur.m]&&MODS[cur.m].a==='mu';if(S.bgm!==false&&!muQ&&!bgmHold&&AC)bgmOn();else bgmOff()}
+function bgmCheck(){const muQ=sess&&cur&&MODS[cur.m]&&MODS[cur.m].a==='mu';if(S.bgm!==false&&!muQ&&!bgmHold&&AC&&!document.hidden)bgmOn();else bgmOff()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){bgmOff();try{speechSynthesis.cancel()}catch(e){}if(bgmG&&AC){bgmG.gain.setTargetAtTime(0,AC.currentTime,.05)}}else if(bgmG){bgmG.gain.value=(S.bgmVol??30)/100*.06;bgmCheck()}});
+addEventListener('pagehide',()=>bgmOff());
 document.addEventListener('pointerdown',()=>setTimeout(()=>{ac();bgmCheck()},50));
 setInterval(()=>{try{bgmCheck()}catch(e){}},1000);
 
