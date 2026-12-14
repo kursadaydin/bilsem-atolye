@@ -61,7 +61,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px 60px}
 .small{font-size:14px}
 </style>
 <header><div class="bar"><button class="logo" id="logo" aria-label="Ana sayfa"><img src="icon.svg" alt="" width="40" height="40" style="border-radius:10px">BİLSEM Atölyesi</button>
-<nav id="nav"><button data-v="home">Bugün</button><button data-v="gy">Genel yetenek</button><button data-v="mu">Müzik</button><button data-v="learn">Öğren</button><button data-v="album">📒 Albüm</button><button data-v="robot">🤖 Robotum</button><button data-v="exam">Tablet provası</button><button data-v="parent">Veli paneli</button><button data-v="settings">⚙️ Ayarlar</button></nav></div></header>
+<nav id="nav"><button data-v="home"><span>🏠</span>Bugün</button><button data-v="gy"><span>🧩</span>Oyunlar</button><button data-v="learn"><span>📚</span>Öğren</button><button data-v="robot"><span>🤖</span>Robotum</button><button data-v="parent"><span>👪</span>Veli</button></nav></div></header>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:26px}
@@ -243,8 +243,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .item .e{font-size:36px;line-height:1.2}.item.on{border-color:#2fbf71;background:#e8faef;color:#1c1f4a}.item.sel{border-color:var(--coral);transform:scale(1.05)}.item.lock{opacity:.75}
 .item .sw{width:36px;height:36px;border-radius:50%;border:3px solid #2b2d8e;margin:3px 0}
 @media(max-width:600px){.shopwrap{grid-template-columns:1fr}.shopbot{position:static;grid-template-columns:110px 1fr;justify-items:start;align-items:center}.shopbot .bot{width:110px}.race div{padding:10px 16px}}
+.subtabs{background:var(--card);border-bottom:2px solid var(--line)}
+.subtabs>div{max-width:1100px;margin:auto;display:flex;gap:8px;padding:8px 16px;overflow-x:auto;scrollbar-width:none}
+.subtabs button{flex:none;padding:8px 16px;border-radius:999px;font-weight:800;font-size:16px;min-height:42px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.subtabs button.on{background:var(--main);border-color:var(--main);color:#fff}
+nav button{display:inline-flex;gap:6px;align-items:center}nav button span{font-size:20px;line-height:1}
+@media(max-width:600px){nav{justify-content:space-between;overflow:visible;margin:0;padding:0}nav button{flex:1;flex-direction:column;gap:0;padding:4px 2px;font-size:12px;min-height:52px;border-radius:14px}nav button span{font-size:22px}.subtabs>div{padding:6px 10px}.subtabs button{font-size:14px;padding:6px 12px;min-height:38px}}
+@media(min-width:1200px){.subtabs>div{max-width:1240px}}
 </style>
-<main id="app"><p class="muted">Yükleniyor…</p></main>
+<div id="sub" class="subtabs" hidden></div><main id="app"><p class="muted">Yükleniyor…</p></main>
 
 <script>
 {
@@ -1051,7 +1058,12 @@ const app=document.getElementById('app');
 /* Sarı hoparlör düğmeleri: yazıyı okuyamayan çocuk için dokununca sesli okur (ses ayarı kapalı olsa bile) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.stopPropagation();const old=S.voice;S.voice=true;say(b.dataset.say);S.voice=old},true);
 let view='home',sess=null;
-function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+const GROUPS=[['home'],['gy','mu','exam'],['learn'],['robot','album'],['parent','settings']];
+const SUBN={gy:'🧠 Düşünme',mu:'🎵 Müzik',exam:'📝 Tablet provası',robot:'🤖 Robotum',album:'📒 Albüm',parent:'📊 İlerleme',settings:'⚙️ Ayarlar'};
+const grpOf=v=>GROUPS.find(g=>g.includes(v))||[v];
+function setNav(v){const g=grpOf(v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',g.includes(b.dataset.v)));
+  const sub=document.getElementById('sub');sub.hidden=g.length<2;if(g.length>1){sub.innerHTML=`<div>${g.map(x=>`<button data-v="${x}" class="${x===v?'on':''}">${SUBN[x]}</button>`).join('')}</div>`}}
+document.getElementById('sub').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 document.getElementById('logo').onclick=()=>go('home');
 function go(v){setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
   ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
@@ -1117,7 +1129,7 @@ function setPrompt(t){const h=app.querySelector('.prompt h2');if(h)h.textContent
 function nextQ(){
   if(sess.i>=sess.list.length)return finish();
   const m=sess.list[sess.i];let q;try{q=MODS[m].g(sess.mode==='race'&&sess.i%2?3:(sess.fix||lvl(m)))}catch(e){console.error(e);q=MODS.pattern.g(1)}
-  cur={m,q};
+  cur={m,q};document.getElementById('sub').hidden=true;
   bgmCheck();
   const n=sess.list.length;
   app.innerHTML=`<div class="q"><div class="qtop"><b>${esc(sess.title)} · ${sess.i+1}/${n}</b><div class="prog"><i style="width:${sess.i/n*100}%"></i></div><button class="btn alt small" id="qx">Bitir</button></div>
