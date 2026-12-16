@@ -264,6 +264,11 @@ body.nologin #nav,body.nologin #sub{display:none!important}
 @media(max-width:600px){.top .logo{font-size:18px}.who{font-size:14px}.prof{width:130px}.avs{grid-template-columns:repeat(4,1fr)}.pad{grid-template-columns:repeat(3,76px)}.pad button{height:76px}}
 .plist{display:grid;gap:10px;width:min(440px,100%)}.prow{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 14px;text-align:left;color:var(--ink);font-size:18px}.prow .av{font-size:40px}.prow b{flex:1}.prow small{color:var(--soft)}.prow>span:last-child{font-size:26px;color:var(--soft)}
 .avs.small{grid-template-columns:repeat(6,1fr);gap:6px}.avs.small button{font-size:26px;border-radius:12px}
+.drawtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}.scns{display:flex;gap:6px}.scns button{font-size:28px;width:52px;height:52px;border-radius:14px;border:3px solid var(--line);background:var(--card)}.scns button.on{border-color:var(--accent,#ff7a59);transform:scale(1.08)}
+.stage{position:relative;width:100%;aspect-ratio:4/3;max-height:62vh;border-radius:20px;overflow:hidden;container-type:inline-size;touch-action:none;border:3px solid var(--line);margin:0 auto}
+.dit{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:grab;user-select:none;-webkit-user-select:none}.dit.sel{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 6px #ffb400)}
+.dtools{display:flex;gap:8px;justify-content:center;margin:10px 0}.dtools .btn{font-size:24px;padding:8px 18px}.dtools.dim #dbig,.dtools.dim #dsml,.dtools.dim #ddel{opacity:.35}
+.tray{display:flex;flex-wrap:wrap;gap:6px;max-height:30vh;overflow:auto;padding:8px;background:var(--card);border-radius:16px;border:3px solid var(--line)}.tray button{font-size:34px;width:56px;height:56px;border:0;background:transparent;border-radius:12px}.tray button:active{background:var(--line)}
 </style>
 <div id="sub" class="subtabs" hidden></div><main id="app"><p class="muted">Yükleniyor…</p></main>
 
@@ -1078,15 +1083,15 @@ const app=document.getElementById('app');
 /* Sarı hoparlör düğmeleri: yazıyı okuyamayan çocuk için dokununca sesli okur (ses ayarı kapalı olsa bile) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.stopPropagation();const old=S.voice;S.voice=true;say(b.dataset.say);S.voice=old},true);
 let view='home',sess=null;
-const GROUPS=[['home'],['gy','mu','exam'],['learn'],['robot','album'],['parent','settings']];
-const SUBN={gy:'🧠 Düşünme',mu:'🎵 Müzik',exam:'📝 Tablet provası',robot:'🤖 Robotum',album:'📒 Albüm',parent:'📊 İlerleme',settings:'⚙️ Ayarlar'};
+const GROUPS=[['home'],['gy','mu','exam'],['learn'],['robot','album','draw'],['parent','settings']];
+const SUBN={gy:'🧠 Düşünme',mu:'🎵 Müzik',exam:'📝 Tablet provası',robot:'🤖 Robotum',album:'📒 Albüm',draw:'🎨 Resim yap',parent:'📊 İlerleme',settings:'⚙️ Ayarlar'};
 const grpOf=v=>GROUPS.find(g=>g.includes(v))||[v];
 function setNav(v){const g=grpOf(v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',g.includes(b.dataset.v)));
   const sub=document.getElementById('sub');sub.hidden=g.length<2;if(g.length>1){sub.innerHTML=`<div>${g.map(x=>`<button data-v="${x}" class="${x===v?'on':''}">${SUBN[x]}</button>`).join('')}</div>`}}
 document.getElementById('sub').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 document.getElementById('logo').onclick=()=>{if(!document.body.classList.contains('nologin'))go('home')};
 function go(v){setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
-  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
+  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,draw:draw,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 
 function starsFor(m){const l=lvl(m);return '★'.repeat(l)+'☆'.repeat(3-l)+' '+['Basit','Kolay','Zor'][l-1]}
@@ -1523,6 +1528,30 @@ function newProfile(){let av=AVS[PROF.length%AVS.length];
       pickPin(pin=>{const p={id:'p'+Date.now().toString(36),name,av,pin};PROF.push(p);saveProf();enter(p)})}};
   say('Bir hayvan seç.');draw()}
 
+
+/* ================= RESİM YAP ================= */
+const SCN=[{k:'orman',n:'Orman',i:'🌳',bg:'linear-gradient(#9fd8ff 0 55%,#7cc66a 55% 100%)'},{k:'deniz',n:'Deniz',i:'🌊',bg:'linear-gradient(#bfe6ff 0 30%,#3fa3d9 30% 85%,#f1d48a 85%)'},{k:'uzay',n:'Uzay',i:'🌌',bg:'radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px) 0 0/60px 60px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px) 0 0/90px 90px,linear-gradient(#0d1140,#2b2d8e)'},{k:'sehir',n:'Şehir',i:'🏙️',bg:'linear-gradient(#ffd9a8 0 60%,#9aa3b5 60% 75%,#555c6e 75%)'},{k:'bos',n:'Beyaz kâğıt',i:'📄',bg:'#fff'}];
+let drawSel=-1;
+function draw(sk){S.scn=S.scn||{};sk=sk||S.scnK||'orman';S.scnK=sk;const sc=SCN.find(x=>x.k===sk);const items=S.scn[sk]=S.scn[sk]||[];
+  const own=[...new Set(S.stk||[])];drawSel=-1;
+  app.innerHTML=`<div class="drawtop"><h1 style="margin:0;font-size:clamp(24px,4vw,36px)">🎨 Resim yap</h1><div class="scns">${SCN.map(x=>`<button data-k="${x.k}" class="${x.k===sk?'on':''}" aria-label="${x.n}">${x.i}</button>`).join('')}</div></div>
+  <div class="stage" id="stg" style="background:${sc.bg}"></div>
+  <div class="dtools"><button class="btn alt" id="dbig" aria-label="Büyüt">➕</button><button class="btn alt" id="dsml" aria-label="Küçült">➖</button><button class="btn alt" id="ddel" aria-label="Sil">🗑️</button><button class="btn alt" id="dclr" aria-label="Hepsini temizle">🧽</button></div>
+  ${own.length?`<div class="tray">${own.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`:`<p class="big">Önce oyun oynayıp çıkartma kazan, sonra burada resim yap!</p>`}`;
+  const stg=app.querySelector('#stg');
+  const paint=()=>{stg.innerHTML=items.map((it,i)=>`<span class="dit${i===drawSel?' sel':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;font-size:${it.s}cqw">${it.e}</span>`).join('');
+    app.querySelector('.dtools').classList.toggle('dim',drawSel<0)};paint();
+  const sv=()=>{save();paint()};
+  app.querySelectorAll('.scns button').forEach(b=>b.onclick=()=>{const x=SCN.find(y=>y.k===b.dataset.k);say(x.n);draw(x.k)});
+  app.querySelectorAll('.tray button').forEach(b=>b.onclick=()=>{items.push({e:b.dataset.e,x:35+R(30),y:30+R(40),s:10});drawSel=items.length-1;tone(660+R(300),0,.12,'sine',.15);say(stkName(b.dataset.e));sv()});
+  const sz=d=>{if(drawSel<0)return;const it=items[drawSel];it.s=Math.max(4,Math.min(30,it.s+d));sv()};
+  app.querySelector('#dbig').onclick=()=>sz(3);app.querySelector('#dsml').onclick=()=>sz(-3);
+  app.querySelector('#ddel').onclick=()=>{if(drawSel<0)return;items.splice(drawSel,1);drawSel=-1;tone(300,0,.12,'triangle',.15);sv()};
+  app.querySelector('#dclr').onclick=()=>{if(!items.length)return;const d=document.createElement('div');d.className='modal';d.innerHTML=`<div><b class="big">Resim silinsin mi?</b><div style="display:flex;gap:8px"><button class="btn" id="y">Sil</button><button class="btn alt" id="n">Vazgeç</button></div></div>`;document.body.appendChild(d);say('Resim silinsin mi?');d.querySelector('#n').onclick=()=>d.remove();d.querySelector('#y').onclick=()=>{items.length=0;drawSel=-1;d.remove();sv()}};
+  let drag=null;
+  stg.onpointerdown=e=>{const t=e.target.closest('.dit');if(!t){drawSel=-1;paint();return}drawSel=+t.dataset.i;const it=items.splice(drawSel,1)[0];items.push(it);drawSel=items.length-1;paint();drag={id:e.pointerId};stg.setPointerCapture(e.pointerId);e.preventDefault()};
+  stg.onpointermove=e=>{if(!drag)return;const r=stg.getBoundingClientRect(),it=items[drawSel];it.x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));it.y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));const el=stg.querySelector('.dit.sel');if(el){el.style.left=it.x+'%';el.style.top=it.y+'%'}};
+  stg.onpointerup=stg.onpointercancel=()=>{if(drag){drag=null;save()}}}
 /* ================= FON MÜZİĞİ ================= */
 /* Çok hafif, yumuşak bir ezgi döngüsü. Müzik sorularında ve müzik derslerinde susar ki sesler karışmasın. */
 let bgmT=null,bgmG=null,bgmStep=0,bgmHold=false;
