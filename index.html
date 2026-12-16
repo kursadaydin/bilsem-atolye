@@ -273,6 +273,12 @@ body.nologin #nav,body.nologin #sub{display:none!important}
 .mcount{position:absolute;right:12px;top:8px;font:800 40px/1 inherit;color:#fff;background:#2b2d8e;border-radius:50%;width:60px;height:60px;display:grid;place-items:center}
 .drawtop .btn{font-size:16px;padding:8px 14px}
 .gcell{position:absolute;width:23%;height:23%;transform:translate(-50%,-50%);border:2px dashed #0002;border-radius:12px;pointer-events:none}.gcell.t{border:3px dashed #ff7a59aa;background:#fff6}
+.rboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.rside{position:relative;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:18px;border:4px solid transparent;background:var(--card);opacity:.55;transition:.3s}.rside.on{opacity:1;transform:scale(1.03)}.rside.c.on{border-color:#ff7a59;background:#fff1ec}.rside.p.on{border-color:#7b5cff;background:#f1edff}
+.rav{font-size:34px}.rside b{flex:1;font-size:18px}.rsc{font:800 32px/1 inherit}.rarrow{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:#fff;padding:2px 10px;border-radius:99px;white-space:nowrap;animation:pulse 1s infinite}.rside.c .rarrow{background:#ff7a59}.rside.p .rarrow{background:#7b5cff}
+.rtime{position:relative;height:22px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 10px}.rtime i{position:absolute;inset:0 auto 0 0;width:100%;transition:width .2s linear}.rtime.c i{background:#ff7a59}.rtime.p i{background:#7b5cff}.rtime.low i{background:var(--bad)}.rtime span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:14px;color:#222}
+body.race-c main{box-shadow:inset 0 0 0 8px #ff7a59;border-radius:24px}body.race-p main{box-shadow:inset 0 0 0 8px #7b5cff;border-radius:24px}
+.turnpop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0006;animation:tpop 1.7s forwards;pointer-events:none}.turnpop div{display:grid;justify-items:center;gap:4px;padding:28px 48px;border-radius:30px;color:#fff;animation:tzoom .4s}.turnpop.c div{background:#ff7a59}.turnpop.p div{background:#7b5cff}.turnpop span{font-size:90px;line-height:1}.turnpop b{font-size:34px}.turnpop small{font-size:22px}
+@keyframes tpop{0%,80%{opacity:1}100%{opacity:0}}@keyframes tzoom{from{transform:scale(.4)}to{transform:scale(1)}}@keyframes pulse{50%{transform:translateX(-50%) scale(1.1)}}
 </style>
 <div id="sub" class="subtabs" hidden></div><main id="app"><p class="muted">Yükleniyor…</p></main>
 
@@ -1094,7 +1100,7 @@ function setNav(v){const g=grpOf(v);document.querySelectorAll('#nav button').for
   const sub=document.getElementById('sub');sub.hidden=g.length<2;if(g.length>1){sub.innerHTML=`<div>${g.map(x=>`<button data-v="${x}" class="${x===v?'on':''}">${SUBN[x]}</button>`).join('')}</div>`}}
 document.getElementById('sub').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 document.getElementById('logo').onclick=()=>{if(!document.body.classList.contains('nologin'))go('home')};
-function go(v){MS=null;setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
+function go(v){MS=null;document.body.classList.remove('race-c','race-p');setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
   ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,draw:draw,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 
@@ -1170,7 +1176,9 @@ function nextQ(){
   app.querySelector('#qx').onclick=()=>{if(sess.res.length)finish();else go(view)};
   if(!q.opts||!q.opts.length)opts.style.display='none';
   /* aynı tür soru bu oturumda bir kez okunur; tekrar duymak için hoparlör */
-  if(sess.mode==='race')say(sess.i%2?'Anne baba sırası.':'Senin sıran.');const hk=m+'|'+q.prompt;if(!sess.heard)sess.heard={};if(!sess.heard[hk]){sess.heard[hk]=1;say(q.speak||q.prompt,sess.mode==='race')}else{lastSaid=q.speak||q.prompt;speechSynthesis&&speechSynthesis.cancel()}
+  document.body.classList.toggle('race-c',sess.mode==='race'&&!(sess.i%2));document.body.classList.toggle('race-p',sess.mode==='race'&&!!(sess.i%2));
+  if(sess.mode==='race'){const pt=sess.i%2,pop=document.createElement('div');pop.className='turnpop '+(pt?'p':'c');pop.innerHTML=`<div><span>${pt?'👪':raceAv()}</span><b>${pt?'Anne-baba':esc(S.name||'Çocuk')}</b><small>${pt?'sırası':'senin sıran!'}</small></div>`;document.body.appendChild(pop);setTimeout(()=>pop.remove(),1700);
+    say(pt?'Anne baba sırası.':'Sıra sende, '+(S.name||'')+'!')}const hk=m+'|'+q.prompt;if(!sess.heard)sess.heard={};if(!sess.heard[hk]){sess.heard[hk]=1;say(q.speak||q.prompt,sess.mode==='race')}else{lastSaid=q.speak||q.prompt;speechSynthesis&&speechSynthesis.cancel()}
   let answered=false;
   const record=(ok,picked)=>{sess.res.push({m,ok});
     if(sess.mode==='exam'){sess.i++;setTimeout(nextQ,picked==null?0:250);return}
@@ -1179,6 +1187,11 @@ function nextQ(){
       ${(S.parent||!ok)?`<div class="explain" style="flex-basis:100%">${esc(q.explain||'')}</div>`:''}`;
     say(big?'Üst üste '+sess.run+' doğru! Süpersin!':ok?pick(['Harika!','Süper!','Aferin!','Çok güzel!']):'Olsun.');if(!ok)say(q.explain,true);
     fb.querySelector('#nx').onclick=()=>{sess.i++;nextQ()};fb.querySelector('#nx').focus({preventScroll:true});};
+  if(sess.mode==='race'){const T=sess.i%2?25:45,t0=Date.now()+1700,qi=sess.i,ss=sess,bar=app.querySelector('#rti'),num=app.querySelector('#rtn');let last=-1;
+    const tk=()=>{if(sess!==ss||sess.i!==qi||answered||!bar.isConnected)return;const left=Math.max(0,T-(Date.now()-Math.max(t0,Date.now()-1e9))/1000);const l=Date.now()<t0?T:Math.max(0,T-(Date.now()-t0)/1000);
+      bar.style.width=l/T*100+'%';num.textContent=Math.ceil(l)+' sn';bar.parentNode.classList.toggle('low',l<=5);const c=Math.ceil(l);if(c<=5&&c!==last&&c>0){last=c;tone(880,0,.06,'square',.06)}
+      if(l<=0){answered=true;opts.querySelectorAll('.opt').forEach(x=>x.disabled=true);if(opts.children[q.answer])opts.children[q.answer].classList.add('ok');record(false,null);const fb=app.querySelector('#fb');fb.insertAdjacentHTML('afterbegin','<p class="big" style="color:var(--bad);flex-basis:100%">⏰ Süre doldu!</p>');say('Süre doldu!',true);return}
+      setTimeout(tk,200)};tk()}
   if(q.custom){q.mount(stem,ok=>{if(answered)return;answered=true;record(ok,1)});return}
   if(q.mount){opts.classList.add('locked');opts.querySelectorAll('.opt').forEach(b=>b.disabled=true);q.mount(stem,()=>{opts.classList.remove('locked');opts.querySelectorAll('.opt').forEach(b=>b.disabled=false)})}
   /* Okuyamayan çocuk için: ilk dokunuş seçeneği sesli tarif eder ve işaretler, aynı seçeneğe ikinci dokunuş cevaplar */
@@ -1192,7 +1205,7 @@ function nextQ(){
     record(ok,i)};
 }
 function finish(){
-  if(sess.mode==='race')return raceEnd();
+  document.body.classList.remove('race-c','race-p');if(sess.mode==='race')return raceEnd();
   const res=sess.res;const tot=res.length,cor=res.filter(r=>r.ok).length;
   const by={};res.forEach(r=>{(by[r.m]=by[r.m]||{c:0,t:0}).t++;if(r.ok)by[r.m].c++});
   const changes=[];
@@ -1447,7 +1460,10 @@ function startSurprise(){const gy=Object.keys(MODS).filter(m=>MODS[m].a==='gy');
 function startRace(){lessonTok++;const gy=Object.keys(MODS).filter(m=>MODS[m].a==='gy'&&!['memory','seqmem','pairs'].includes(m));const ms=pickN(gy,5);
   sess={mods:ms,mode:'race',title:'👨‍👧 Yarış',list:ms.flatMap(m=>[m,m]),i:0,res:[]};nextQ()}
 function raceScore(){let c=0,p=0;sess.res.forEach((x,i)=>{if(x.ok){if(i%2)p++;else c++}});return [c,p]}
-function raceBar(){const [c,p]=raceScore(),pt=sess.i%2,nm=esc(S.name||'Çocuk');return `<div class="turn ${pt?'p':'c'}">${pt?'👤 Anne-baba sırası':'🧒 '+nm+' sırası'} <span style="opacity:.75">· ${nm} ${c} – ${p} Anne-baba</span></div>`}
+const raceAv=()=>{const p=PROF.find(x=>x.id===localStorage.getItem(CKEY));return p?p.av:'🧒'};
+function raceBar(){const [c,p]=raceScore(),pt=sess.i%2,nm=esc(S.name||'Çocuk');
+  return `<div class="rboard"><div class="rside c${pt?'':' on'}"><span class="rav">${raceAv()}</span><b>${nm}</b><span class="rsc">${c}</span>${pt?'':'<span class="rarrow">SIRA SENDE</span>'}</div><div class="rside p${pt?' on':''}"><span class="rav">👪</span><b>Anne-baba</b><span class="rsc">${p}</span>${pt?'<span class="rarrow">SIRA SİZDE</span>':''}</div></div>
+  <div class="rtime ${pt?'p':'c'}"><i id="rti"></i><span id="rtn"></span></div>`}
 function raceEnd(){const [c,p]=raceScore();sess=null;const got=award(1);S.coins=(S.coins||0)+2;save();const nm=esc(S.name||'Çocuk');
   const win=c>p?`🏆 ${nm} kazandı!`:p>c?'🏆 Anne-baba kazandı!':'🤝 Berabere!';
   app.innerHTML=`<div class="res">${robot('fbot dance')}<h1>${win}</h1><div class="race"><div><b>🧒 ${nm}</b><span>${c}</span></div><div><b>👤 Anne-baba</b><span>${p}</span></div></div>
