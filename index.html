@@ -272,6 +272,7 @@ body.nologin #nav,body.nologin #sub{display:none!important}
 .dit.lock{pointer-events:none}.slotring{position:absolute;width:9cqw;height:9cqw;transform:translate(-50%,-50%);border:4px dashed #ff7a59;border-radius:50%;background:#fff8}
 .mcount{position:absolute;right:12px;top:8px;font:800 40px/1 inherit;color:#fff;background:#2b2d8e;border-radius:50%;width:60px;height:60px;display:grid;place-items:center}
 .drawtop .btn{font-size:16px;padding:8px 14px}
+.gcell{position:absolute;width:23%;height:23%;transform:translate(-50%,-50%);border:2px dashed #0002;border-radius:12px;pointer-events:none}.gcell.t{border:3px dashed #ff7a59aa;background:#fff6}
 </style>
 <div id="sub" class="subtabs" hidden></div><main id="app"><p class="muted">Yükleniyor…</p></main>
 
@@ -1562,8 +1563,7 @@ let MS=null;
 function misPool(){let p=[...new Set(S.stk||[])];for(const [e] of STKALL){if(p.length>=8)break;if(!p.includes(e))p.push(e)}return p}
 const near=(a,b,d)=>Math.hypot(a.x-b.x,(a.y-b.y)*.75)<d;
 function mkTask(){const P=misPool(),t=R(5);
-  if(t===0){const e=pick(P),n=2+R(4);return{say:`Sahneye ${n} tane ${stkName(e)} koy.`,fixed:[],tray:pickN(P.filter(x=>x!==e),4).concat(e),
-    ok:it=>it.filter(x=>x.e===e).length===n}}
+  if(t===0)return cntTask(P);
   if(t===1){const [a,b]=pickN(P,2),d=pick([['sol tarafına',(x)=>x.x<42&&Math.abs(x.y-50)<28],['sağ tarafına',x=>x.x>58&&Math.abs(x.y-50)<28],['üstüne',x=>x.y<38&&Math.abs(x.x-50)<22],['altına',x=>x.y>62&&Math.abs(x.x-50)<22]]);
     return{say:`${stkName(a)} resminin ${d[0]} bir ${stkName(b)} koy.`,fixed:[{e:a,x:50,y:50,s:12}],tray:pickN(P.filter(x=>x!==b),4).concat(b),ok:it=>it.some(x=>x.e===b&&d[1](x))}}
   if(t===2){const [a,b,c]=pickN(P,3),pt=pick([[a,b,a,b,a,b],[a,a,b,a,a,b],[a,b,c,a,b,c],[a,b,b,a,b,b]]),k=4+R(2),ans=pt[k];
@@ -1571,24 +1571,36 @@ function mkTask(){const P=misPool(),t=R(5);
     return{say:'Örüntüyü tamamla. Sıradaki çıkartmayı boş halkaya koy.',fixed:fx,slot:{x:sx,y:50},tray:shuffle([a,b,c,...pickN(P.filter(x=>![a,b,c].includes(x)),2)]),ok:it=>it.some(x=>x.e===ans&&near(x,{x:sx,y:50},10))&&!it.some(x=>x.e!==ans&&near(x,{x:sx,y:50},10))}}
   if(t===3){const es=pickN(P,3),sp=shuffle([[20,28],[50,25],[80,30],[25,72],[55,70],[82,72]]).slice(0,3),orig=es.map((e,i)=>({e,x:sp[i][0],y:sp[i][1],s:11}));
     return{say:'İyi bak ve aklında tut!',after:'Şimdi aynısını yap. Çıkartmaları gördüğün yerlere koy.',show:orig,fixed:[],tray:shuffle(es.concat(pickN(P.filter(x=>!es.includes(x)),3))),ok:it=>orig.every(o=>it.some(x=>x.e===o.e&&near(x,o,20)))}}
-  const es=pickN(P,2+R(2)),fx=es.map((e,i)=>({e,x:12+R(26),y:18+i*(64/(es.length-1||1)),s:10}));
-  return{say:'Ayna oyunu! Sol taraftakilerin aynısını, aynadaki gibi sağ tarafa koy.',mirror:true,fixed:fx,tray:shuffle(es.concat(pickN(P.filter(x=>!es.includes(x)),2))),ok:it=>fx.every(o=>it.some(x=>x.e===o.e&&near(x,{x:100-o.x,y:o.y},14)))}}
+  const ax=R(2)?'v':'h',cells=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)if(ax==='v'?c<2:r<2)cells.push([c,r]);
+  const kinds=pickN(P,3),fx=pickN(cells,3+R(3)).map(([c,r])=>({e:pick(kinds),c,r,x:12.5+25*c,y:12.5+25*r,s:9}));
+  const tg=fx.map(o=>({e:o.e,x:ax==='v'?100-o.x:o.x,y:ax==='v'?o.y:100-o.y}));const inT=x=>ax==='v'?x.x>50:x.y>50;
+  return{say:ax==='v'?'Ayna oyunu! Soldaki resmin aynadaki görüntüsünü sağdaki kutulara yap.':'Göl aynası! Üstteki resmin suya yansımasını alttaki kutulara yap.',grid:ax,fixed:fx,tray:shuffle(kinds.concat(pickN(P.filter(x=>!kinds.includes(x)),2))),
+    ok:it=>{const u=it.filter(inT);return u.length===tg.length&&tg.every(t=>u.some(x=>x.e===t.e&&near(x,t,4)))}}}
+function cntTask(P){const t=R(5),[A,B]=pickN(P,2),nA=stkName(A),nB=stkName(B),row=k=>Array.from({length:k},(_,i)=>({e:A,x:k>1?10+i*(80/(k-1)):50,y:16,s:8}));
+  const cnt=(it,f,e)=>it.concat(f).filter(x=>x.e===e).length,tray=pickN(P.filter(x=>x!==A&&x!==B),3).concat(A,B);
+  if(t===0){const a=2+R(4),b=2+R(4);return{say:`${a} tane ${nA} ve ${b} tane ${nB} koy.`,fixed:[],tray,ok:it=>cnt(it,[],A)===a&&cnt(it,[],B)===b}}
+  if(t===1){const k=2+R(4),m=k+2+R(4),f=row(k);return{say:`Sahnede ${nA} var. ${nA} sayısı ${m} olsun. Eksikleri sen tamamla.`,fixed:f,tray,ok:it=>cnt(it,f,A)===m}}
+  if(t===2){const k=2+R(4),d=1+R(3),f=row(k);return{say:`Yukarıdaki ${nA} resimlerini say. ${nA} sayısından ${d} fazla ${nB} koy.`,fixed:f,tray,ok:it=>cnt(it,f,B)===k+d&&cnt(it,f,A)===k}}
+  if(t===3){const k=3+R(4),d=1+R(2),f=row(k);return{say:`Yukarıdaki ${nA} resimlerini say. ${nA} sayısından ${d} eksik ${nB} koy.`,fixed:f,tray,ok:it=>cnt(it,f,B)===k-d&&cnt(it,f,A)===k}}
+  const k=2+R(3),f=row(k);return{say:`Her bir ${nA} için iki tane ${nB} koy.`,fixed:f,tray,ok:it=>cnt(it,f,B)===2*k&&cnt(it,f,A)===k}}
 function mission(){MS={n:0,ok:0};misNext()}
 function misNext(){if(!MS)return;MS.task=mkTask();MS.items=[];MS.tries=0;misRender()}
 function misRender(hideShow){const T=MS.task,items=MS.items;let sel=-1;
   app.innerHTML=`<div class="drawtop"><h1 style="margin:0;font-size:clamp(22px,4vw,32px)">🎯 Görev ${MS.ok+1} / 5</h1><div style="display:flex;gap:6px"><button class="btn alt" id="rep" aria-label="Tekrar dinle">🔊</button><button class="btn alt" id="free">🎨 Serbest</button></div></div>
-  <div class="stage" id="stg" style="background:${T.mirror?'linear-gradient(90deg,#eaf6ff 0 49.6%,#5b8def 49.6% 50.4%,#fff7e6 50.4%)':'linear-gradient(#bfe6ff 0 60%,#a8dd8f 60%)'}"></div>
+  <div class="stage" id="stg" style="background:${T.grid==='v'?'linear-gradient(90deg,#eaf6ff 0 49.6%,#5b8def 49.6% 50.4%,#fff7e6 50.4%)':T.grid==='h'?'linear-gradient(#cfeaff 0 49.6%,#2f6fd6 49.6% 50.4%,#7cc3ef 50.4%)':'linear-gradient(#bfe6ff 0 60%,#a8dd8f 60%)'}"></div>
   <div class="dtools"><button class="btn alt" id="dbig" aria-label="Büyüt">➕</button><button class="btn alt" id="dsml" aria-label="Küçült">➖</button><button class="btn alt" id="ddel" aria-label="Sil">🗑️</button><button class="btn" id="done">✅ Bitti</button></div>
   <div class="tray">${T.tray.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`;
   const stg=app.querySelector('#stg'),tray=app.querySelector('.tray'),tools=app.querySelector('.dtools');
   const span=(it,c,i)=>`<span class="dit ${c}"${i!=null?` data-i="${i}"`:''} style="left:${it.x}%;top:${it.y}%;font-size:${it.s}cqw">${it.e}</span>`;
-  const paint=()=>{stg.innerHTML=(T.slot?`<span class="slotring" style="left:${T.slot.x}%;top:${T.slot.y}%"></span>`:'')+T.fixed.map(it=>span(it,'lock')).join('')+items.map((it,i)=>span(it,i===sel?'sel':'',i)).join('');tools.classList.toggle('dim',sel<0)};
+  const gc=[];if(T.grid)for(let c=0;c<4;c++)for(let r=0;r<4;r++)gc.push({x:12.5+25*c,y:12.5+25*r,t:T.grid==='v'?c>1:r>1});
+  const snap=it=>{if(!T.grid)return;let b=null,bd=1e9;for(const g of gc)if(g.t){const d=Math.hypot(g.x-it.x,g.y-it.y);if(d<bd){bd=d;b=g}}it.x=b.x;it.y=b.y};
+  const paint=()=>{stg.innerHTML=gc.map(g=>`<span class="gcell${g.t?' t':''}" style="left:${g.x}%;top:${g.y}%"></span>`).join('')+(T.slot?`<span class="slotring" style="left:${T.slot.x}%;top:${T.slot.y}%"></span>`:'')+T.fixed.map(it=>span(it,'lock')).join('')+items.map((it,i)=>span(it,i===sel?'sel':'',i)).join('');tools.classList.toggle('dim',sel<0)};
   app.querySelector('#rep').onclick=()=>say(T.after&&MS.shown?T.after:T.say);
   app.querySelector('#free').onclick=()=>{MS=null;draw()};
   if(T.show&&!MS.shown){stg.innerHTML=T.show.map(it=>span(it,'lock')).join('');tray.style.visibility='hidden';tools.style.visibility='hidden';say(T.say);
     let k=5;const h=document.createElement('div');h.className='mcount';stg.appendChild(h);const tick=()=>{if(!stg.isConnected||!MS)return;h.textContent=k;if(k--<=0){MS.shown=true;misRender();say(T.after);return}setTimeout(tick,1000)};tick();return}
   paint();if(!MS.spoke){MS.spoke=true;say(T.after||T.say)}
-  tray.querySelectorAll('button').forEach(b=>b.onclick=()=>{items.push({e:b.dataset.e,x:T.slot?T.slot.x:35+R(30),y:T.slot?T.slot.y+(items.length?20:0):30+R(40),s:T.slot?9:10});sel=items.length-1;tone(660+R(300),0,.12,'sine',.15);say(stkName(b.dataset.e));paint()});
+  tray.querySelectorAll('button').forEach(b=>b.onclick=()=>{items.push({e:b.dataset.e,x:T.slot?T.slot.x:35+R(30),y:T.slot?T.slot.y+(items.length?20:0):30+R(40),s:T.slot||T.grid?9:10});sel=items.length-1;if(T.grid){const it=items[sel];it.x=T.grid==='v'?75:50;it.y=T.grid==='v'?50:75;snap(it)}tone(660+R(300),0,.12,'sine',.15);say(stkName(b.dataset.e));paint()});
   const sz=d=>{if(sel<0)return;items[sel].s=Math.max(4,Math.min(30,items[sel].s+d));paint()};
   app.querySelector('#dbig').onclick=()=>sz(3);app.querySelector('#dsml').onclick=()=>sz(-3);
   app.querySelector('#ddel').onclick=()=>{if(sel<0)return;items.splice(sel,1);sel=-1;paint()};
@@ -1598,7 +1610,7 @@ function misRender(hideShow){const T=MS.task,items=MS.items;let sel=-1;
   let drag=null;
   stg.onpointerdown=e=>{const t=e.target.closest('.dit[data-i]');if(!t){sel=-1;paint();return}sel=+t.dataset.i;paint();drag=1;stg.setPointerCapture(e.pointerId);e.preventDefault()};
   stg.onpointermove=e=>{if(!drag||sel<0)return;const r=stg.getBoundingClientRect(),it=items[sel];it.x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));it.y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));const el=stg.querySelector('.dit.sel');if(el){el.style.left=it.x+'%';el.style.top=it.y+'%'}};
-  stg.onpointerup=stg.onpointercancel=()=>{drag=null}}
+  stg.onpointerup=stg.onpointercancel=()=>{if(drag&&sel>=0&&T.grid){snap(items[sel]);paint()}drag=null}}
 function misEnd(){const got=award(1);S.coins=(S.coins||0)+2;save();MS=null;confetti(120);fanfare();
   app.innerHTML=`<div class="login">${robot('qbot')}<h1>5 görevin hepsi tamam!</h1><div class="newstk"><b>🎁 Yeni çıkartma!</b><div>${got.map(e=>`<span class="stk" data-say="${esc(stkName(e))}">${e}</span>`).join('')}</div></div><span class="chip">⭐ +7 yıldız</span>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" id="again">🎯 Yeni görevler</button><button class="btn alt" id="free">🎨 Serbest resim</button></div></div>`;
