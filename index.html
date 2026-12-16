@@ -279,6 +279,7 @@ body.nologin #nav,body.nologin #sub{display:none!important}
 body.race-c main{box-shadow:inset 0 0 0 8px #ff7a59;border-radius:24px}body.race-p main{box-shadow:inset 0 0 0 8px #7b5cff;border-radius:24px}
 .turnpop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0006;animation:tpop 1.7s forwards;pointer-events:none}.turnpop div{display:grid;justify-items:center;gap:4px;padding:28px 48px;border-radius:30px;color:#fff;animation:tzoom .4s}.turnpop.c div{background:#ff7a59}.turnpop.p div{background:#7b5cff}.turnpop span{font-size:90px;line-height:1}.turnpop b{font-size:34px}.turnpop small{font-size:22px}
 @keyframes tpop{0%,80%{opacity:1}100%{opacity:0}}@keyframes tzoom{from{transform:scale(.4)}to{transform:scale(1)}}@keyframes pulse{50%{transform:translateX(-50%) scale(1.1)}}
+.pcard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;background:#fff8;border-radius:18px;padding:8px}.pst{display:grid;justify-items:center;gap:1px;background:var(--card);border-radius:14px;padding:8px 4px;text-align:center;cursor:pointer}.pst span{font-size:24px;line-height:1.1}.pst b{font-size:20px;color:var(--ink)}.pst small{font-size:12px;color:var(--soft)}
 </style>
 <div id="sub" class="subtabs" hidden></div><main id="app"><p class="muted">Yükleniyor…</p></main>
 
@@ -1117,6 +1118,11 @@ function weekCards(d){
     :`<div class="wrow"><span class="wlab">🧠 Düşünme</span>${D.gy.map(m=>chip(m)).join('')}</div><div class="wrow"><span class="wlab">🎵 Müzik</span>${D.mu.map(m=>chip(m,1)).join('')}</div>`;
     return card(i,DN[i],body,i===d)}).join('')+card(0,'Hafta sonu',`<div class="wbig" data-say="Hafta sonu serbest oyun">🎈🧩<small>Serbest oyun</small></div>`,d===0||d===6);
 }
+function pcard(){const h=S.hist||[],t=h.reduce((a,x)=>a+(x.t||0),0),c=h.reduce((a,x)=>a+(x.c||0),0),days=new Set(h.map(x=>x.d)).size,own=new Set(S.stk||[]),n=STKALL.filter(([e])=>own.has(e)).length,sk=streak(),pc=t?Math.round(c/t*100):0;
+  const pg=STK.filter(g=>g.l.every(([e])=>own.has(e))).length,st=(i,v,l,sy)=>`<div class="pst" data-say="${esc(sy)}"><span>${i}</span><b>${v}</b><small>${l}</small></div>`;
+  return `<div class="pcard"><div class="pst" data-say="${esc(S.name||'')}"><span style="font-size:34px">${raceAv()}</span><b style="font-size:18px">${esc(S.name||'')}</b></div>
+  ${st('⭐',S.coins||0,'yıldız',`${S.coins||0} yıldızın var`)}${st('📒',n+'/'+STKALL.length,'çıkartma',`${n} çıkartman var`)}${st('📖',pg+'/'+STK.length,'albüm sayfası',`${pg} albüm sayfası tamamladın`)}
+  ${st('🔥',sk,'gün üst üste',`${sk} gün üst üste çalıştın`)}${st('📅',days,'çalışılan gün',`Toplam ${days} gün çalıştın`)}${st('✅',c,'doğru cevap',`${c} soruyu doğru yaptın`)}${st('🎯','%'+pc,'başarı',`Soruların yüzde ${pc} kadarını doğru yaptın`)}</div>`}
 function home(){
   const d=new Date().getDay(),p=DAYS[d];
   const hi=S.name?`Merhaba ${esc(S.name)}!`:'Merhaba!';
@@ -1127,7 +1133,7 @@ function home(){
     <div class="row"><div><b>Müzik karışık</b><div class="small">4 farklı müzik oyunu · 6 soru</div></div><button class="btn" data-go="mu">Başla</button></div>`;
   else plan=`<div class="row"><div><b>Öğren</b><div class="small">Sesli, hareketli derslerle konuları tekrar et.</div></div><button class="btn" data-go="learn">İzle</button></div><div class="row"><div><b>Hafta sonu</b><div class="small">Serbest gün: istediğin oyunu seç ya da dinlen.</div></div><button class="btn" data-go="free">Oyun seç</button></div>`;
   plan+=extraRows();
-  app.innerHTML=`<section class="hero"><div><div class="hihead">${robot('hbot')}<div><h1>${hi} Bugün ${DN[d]}.</h1><div>${streak()?`<span class="chip fire">🔥 ${streak()} gün üst üste</span>`:''}<span class="chip">⭐ ${S.coins||0}</span><span class="chip">📒 ${(S.stk||[]).length>40?40:new Set(S.stk||[]).size}/40 çıkartma</span></div></div></div><p>Her gün 25 dakika: önce düşünme oyunları, sonra müzik. Sorular her seferinde yeni üretilir ve doğru yaptıkça zorlaşır.</p>
+  app.innerHTML=`<section class="hero"><div><div class="hihead">${robot('hbot')}<div><h1>${hi} Bugün ${DN[d]}.</h1></div></div>${pcard()}<p>Her gün 25 dakika: önce düşünme oyunları, sonra müzik. Sorular her seferinde yeni üretilir ve doğru yaptıkça zorlaşır.</p>
     </div>
     <div class="plan"><h2>Bugünün programı</h2>${plan}</div></section>
     <h2 style="font-size:26px">🗺️ Bu haftanın yolculuğu</h2>${weekMap(d)}<h2 style="font-size:26px">Haftalık döngü</h2>
