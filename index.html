@@ -136,7 +136,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px 60px}
 .dif{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dif .btn{padding:8px 4px;min-height:44px}.dif .d1{border-color:#2fbf71}.dif .d2{border-color:#f5a623}.dif .d3{border-color:#e5484d}.dif .cur{outline:3px solid var(--ink);outline-offset:1px}
 .thk{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800;margin-top:10px}.opt.no{border-color:#e5484d;background:#fde8e8}
 .lcard{position:relative}
-.setl{display:grid;gap:12px;margin-top:16px;max-width:640px}.set{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--card,#fff);border-radius:18px;padding:16px 18px;box-shadow:0 3px 0 rgba(0,0,0,.06);cursor:pointer}.set span{display:grid;gap:2px}.set b{font-size:19px}.set small{color:#667;font-size:14px}.set input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}.set i{flex:none;width:58px;height:34px;border-radius:20px;background:#ccd;position:relative;transition:.2s}.set i::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.set input:checked+i{background:#2fbf71}.set input:checked+i::after{left:28px}.set input:focus-visible+i{outline:3px solid var(--main)}
+.setl{display:grid;gap:12px;margin-top:16px;max-width:640px}.set{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--card,#fff);border-radius:18px;padding:16px 18px;box-shadow:0 3px 0 rgba(0,0,0,.06);cursor:pointer}.set span{display:grid;gap:2px}.set b{font-size:19px}.set small{color:#667;font-size:14px}.set{position:relative}.set input[type=checkbox]{position:absolute;right:18px;opacity:0;pointer-events:none;width:1px;height:1px}.set i{flex:none;width:58px;height:34px;border-radius:20px;background:#ccd;position:relative;transition:.2s}.set i::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.set input:checked+i{background:#2fbf71}.set input:checked+i::after{left:28px}.set input:focus-visible+i{outline:3px solid var(--main)}
 .card{position:relative}.ic{display:grid;place-items:center;height:76px;border-radius:16px;font-size:44px;line-height:1;letter-spacing:4px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.07)}
 .ldone{border-color:var(--ok);background:light-dark(#eefaf3,#16332a)}
 .lok{position:absolute;top:-10px;right:-8px;width:36px;height:36px;border-radius:50%;background:var(--ok);color:#fff;font:800 22px/36px "Baloo 2",sans-serif;text-align:center;box-shadow:0 3px 0 #17784f}
@@ -724,23 +724,32 @@ function genOdd(L){
     explain='Her büyük şeklin iki yanında küçük şekiller var. Üçünde iki yandaki küçükler aynı renk; farklı olanda iki yan farklı renk.'}
   return {prompt:'Hangisi ötekilerden farklı?',stem:'<div class="emo">🔍</div>',opts:items,answer:odd,explain};
 }
-/* 16. Figürsel eşitlik */
+/* 16. Figürsel eşitlik — L3: iki adımlı zincir (A = k B, B = 2 D  →  A = 2k D) */
 function genEqual(L){
   const [A,B,C,D]=pickN(SHAPES,4).map((s,i)=>({s,c:CK[(i*2+R(2))%CK.length]}));
+  const row=(xs,px=34)=>`<span style="display:inline-flex;gap:2px;flex-wrap:nowrap">${xs.map(f=>fig(f,px)).join('')}</span>`;
+  const line=(l,r,px)=>`<div style="display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:nowrap">${row(l,px)}<b class="big">=</b>${r}</div>`;
+  const rep=o=>`<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:150px">${Array(o.n).fill(o.f).map(f=>fig(f,o.n>3?30:56)).join('')}</div>`;
+  const box=h=>`<div style="display:grid;gap:10px;background:#fff;border-radius:14px;padding:12px;max-width:100%;overflow-x:auto">${h}</div>`;
+  if(L===3){const k=pick([2,3]);
+    const l1=shuffle([C,A]),r1=shuffle([C,...Array(k).fill(B)]);
+    const ans={n:2*k,f:D};
+    const {opts,answer}=uniqOpts(ans,[{n:k,f:D},{n:2,f:D},{n:2*k,f:B},{n:2*k+1,f:D}],o=>o.n+fkey(o.f),()=>({n:1+R(6),f:D}));
+    return {prompt:'Soru işaretinin yerine hangisi gelmeli?',speak:'Önce birinci satırda aynıları at. Sonra ikinci satırı kullan. Soru işaretine ne gelmeli?',
+      stem:box(line(l1,row(r1,32),32)+line([B],row([D,D],32),32)+line([A],'<b class="big">?</b>',40)),
+      opts:opts.map(rep),optSay:opts.map(o=>`${o.n} tane ${descFig(o.f)}`),answer,
+      explain:`Birinci satırda iki yanda da ${SN[C.s]} var, at: 1 ${SN[A.s]} = ${k} ${SN[B.s]}. İkinci satır: 1 ${SN[B.s]} = 2 ${SN[D.s]}. O zaman ${k} ${SN[B.s]} = ${2*k} ${SN[D.s]}.`};
+  }
   const k=L===1?2:pick([2,3]);
-  const com=L===1?[C]:L===2?[C,D]:[C,D,C];
+  const com=L===1?[C]:[C,D];
   const sideL=shuffle([...com,A]),sideR=shuffle([...com,...Array(k).fill(B)]);
-  const row=(xs,px=34)=>xs.map(f=>fig(f,px)).join('');
-  const askA=L===3&&R(2);
-  const ans=askA?{n:2*k,f:B}:{n:1,f:A};
-  const q=askA?row([A,A]):row(Array(k).fill(B));
-  const rep=o=>`<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:150px">${row(Array(o.n).fill(o.f),o.n>3?30:56)}</div>`;
-  const cands=askA?[{n:k,f:B},{n:2*k+1,f:B},{n:2,f:C},{n:2*k-1,f:B}]:[{n:1,f:B},{n:1,f:C},{n:k,f:A},{n:1,f:D}];
-  const {opts,answer}=uniqOpts(ans,cands,o=>o.n+fkey(o.f),()=>({n:1+R(4),f:pick([A,B,C,D])}));
+  const ans={n:1,f:A};
+  const cands=[{n:1,f:B},{n:1,f:C},{n:k,f:A},{n:1,f:D}];
+  const {opts,answer}=uniqOpts(ans,cands,o=>o.n+fkey(o.f),()=>({n:1+R(4),f:pick([A,C,D])}));
   return {prompt:'Soru işaretinin yerine hangisi gelmeli?',speak:'İki taraf eşit. Soru işaretine ne gelmeli?',
-    stem:`<div style="display:grid;gap:10px;background:#fff;border-radius:14px;padding:12px"><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center">${row(sideL)}<b class="big">=</b>${row(sideR)}</div><div style="display:flex;gap:4px;align-items:center;justify-content:center">${q}<b class="big">= ?</b></div></div>`,
+    stem:box(line(sideL,row(sideR,32),32)+line(Array(k).fill(B),'<b class="big">?</b>',36)),
     opts:opts.map(rep),optSay:opts.map(o=>`${o.n} tane ${descFig(o.f)}`),answer,
-    explain:`İki yanda aynı olan şekilleri at: geriye 1 ${CN[A.c]} ${SN[A.s]} = ${k} ${CN[B.c]} ${SN[B.s]} kalır.`+(askA?` İki ${SN[A.s]} için ${2*k} ${SN[B.s]} gerekir.`:'')};
+    explain:`İki yanda aynı olan şekilleri at: geriye 1 ${CN[A.c]} ${SN[A.s]} = ${k} ${CN[B.c]} ${SN[B.s]} kalır.`};
 }
 /* Analoji çeşidi: renkler yer değiştirir (PDF 4. soru) */
 function genSwapAnalogy(L){
@@ -1435,13 +1444,28 @@ function weekMap(d){const ST=[['🌳','Orman'],['🏝️','Ada'],['⛰️','Dağ
 /* ================= ROBOTUM, SÜRPRİZ, YARIŞ, TEMA ================= */
 const SHOP=[
  {k:'col',v:'#6cb6ff',n:'Mavi boya',p:5},{k:'col',v:'#6fdc8c',n:'Yeşil boya',p:5},{k:'col',v:'#ff9cc7',n:'Pembe boya',p:5},{k:'col',v:'#b99cff',n:'Mor boya',p:8},{k:'col',v:'#ff8a5b',n:'Turuncu boya',p:8},{k:'col',v:'#d9dde8',n:'Gümüş boya',p:12},
- {k:'hat',v:'🧢',n:'Şapka',p:8},{k:'hat',v:'🎀',n:'Fiyonk',p:8},{k:'hat',v:'🎩',n:'Silindir şapka',p:12},{k:'hat',v:'🎓',n:'Mezuniyet kepi',p:15},{k:'hat',v:'👑',n:'Taç',p:25},
+ {k:'hat',v:'🧢',n:'Şapka',p:8},{k:'hat',v:'🎀',n:'Fiyonk',p:8},{k:'hat',v:'🎩',n:'Silindir şapka',p:12},{k:'hat',v:'🎓',n:'Mezuniyet kepi',p:15},{k:'hat',v:'👑',n:'Taç',p:25},{k:'hat',v:'👒',n:'Hasır şapka',p:10},{k:'hat',v:'⛑️',n:'Kask',p:12},{k:'hat',v:'🪖',n:'Asker kaskı',p:14},{k:'hat',v:'🎉',n:'Parti şapkası',p:16},{k:'hat',v:'🌸',n:'Çiçek taç',p:10},
  {k:'eye',v:'👓',n:'Gözlük',p:6},{k:'eye',v:'🕶️',n:'Güneş gözlüğü',p:12},{k:'eye',v:'🥽',n:'Dalgıç gözlüğü',p:15},
- {k:'hand',v:'🎈',n:'Balon',p:5},{k:'hand',v:'🍦',n:'Dondurma',p:6},{k:'hand',v:'⚽',n:'Top',p:8},{k:'hand',v:'🌻',n:'Çiçek',p:8},{k:'hand',v:'🪄',n:'Sihirli değnek',p:18}];
+ {k:'eye',v:'g:round',n:'Yuvarlak gözlük',p:6},{k:'eye',v:'g:red',n:'Kırmızı gözlük',p:7},{k:'eye',v:'g:heart',n:'Kalpli gözlük',p:10},{k:'eye',v:'g:star',n:'Yıldızlı gözlük',p:10},{k:'eye',v:'g:square',n:'Kare gözlük',p:8},{k:'eye',v:'g:rainbow',n:'Gökkuşağı gözlük',p:14},{k:'eye',v:'g:gold',n:'Altın gözlük',p:20},{k:'eye',v:'g:party',n:'Parti gözlüğü',p:16},{k:'eye',v:'g:pirate',n:'Korsan göz bandı',p:12},{k:'eye',v:'g:mask',n:'Süper kahraman maskesi',p:18},{k:'eye',v:'g:mono',n:'Tek camlı gözlük',p:22},{k:'eye',v:'g:laser',n:'Lazer gözlük',p:30},
+ {k:'hand',v:'🎈',n:'Balon',p:5},{k:'hand',v:'🍦',n:'Dondurma',p:6},{k:'hand',v:'⚽',n:'Top',p:8},{k:'hand',v:'🌻',n:'Çiçek',p:8},{k:'hand',v:'🪄',n:'Sihirli değnek',p:18},{k:'hand',v:'🧸',n:'Oyuncak ayı',p:10},{k:'hand',v:'🍭',n:'Lolipop',p:6},{k:'hand',v:'🎸',n:'Gitar',p:15},{k:'hand',v:'🪁',n:'Uçurtma',p:12},{k:'hand',v:'🔦',n:'Fener',p:10},{k:'hand',v:'🏆',n:'Kupa',p:30}];
+const GLS={
+ round:'<g fill="none" stroke="#333" stroke-width="3"><circle cx="46" cy="50" r="11"/><circle cx="74" cy="50" r="11"/><path d="M57 50h6M35 48l-14-4M85 48l14-4"/></g>',
+ red:'<g fill="rgba(255,80,80,.25)" stroke="#e5484d" stroke-width="4"><circle cx="46" cy="50" r="11"/><circle cx="74" cy="50" r="11"/><path d="M57 50h6M35 48l-14-4M85 48l14-4" fill="none"/></g>',
+ heart:'<g fill="#ff5c8a" stroke="#c2185b" stroke-width="2" opacity=".95"><path d="M46 62C32 53 31 44 37 40c4-3 8-1 9 3c1-4 5-6 9-3c6 4 5 13-9 22z"/><path d="M74 62C60 53 59 44 65 40c4-3 8-1 9 3c1-4 5-6 9-3c6 4 5 13-9 22z"/><path d="M55 48h10M33 46l-12-3M87 46l12-3" fill="none"/></g>',
+ star:'<g fill="#ffd43b" stroke="#e08e00" stroke-width="2"><polygon points="46,36 50,45 60,46 52,52 55,62 46,56 37,62 40,52 32,46 42,45"/><polygon points="74,36 78,45 88,46 80,52 83,62 74,56 65,62 68,52 60,46 70,45"/><path d="M33 46l-12-3M87 46l12-3" fill="none"/></g>',
+ square:'<g fill="rgba(108,182,255,.25)" stroke="#1c3fa8" stroke-width="3.5"><rect x="34" y="40" width="23" height="20" rx="3"/><rect x="63" y="40" width="23" height="20" rx="3"/><path d="M57 48h6M34 46l-13-3M86 46l13-3" fill="none"/></g>',
+ rainbow:'<defs><linearGradient id="rbw" x1="0" x2="1"><stop offset="0" stop-color="#e5484d"/><stop offset=".25" stop-color="#ffb020"/><stop offset=".5" stop-color="#2fbf71"/><stop offset=".75" stop-color="#3b7dd8"/><stop offset="1" stop-color="#8e4ec6"/></linearGradient></defs><g fill="none" stroke="url(#rbw)" stroke-width="5"><circle cx="46" cy="50" r="11"/><circle cx="74" cy="50" r="11"/><path d="M57 50h6M35 48l-14-4M85 48l14-4"/></g>',
+ gold:'<g fill="rgba(255,215,0,.2)" stroke="#d4a106" stroke-width="4"><circle cx="46" cy="50" r="12"/><circle cx="74" cy="50" r="12"/><path d="M58 49q2-3 4 0M34 48l-13-4M86 48l13-4" fill="none"/></g><circle cx="40" cy="45" r="2.5" fill="#fff"/><circle cx="68" cy="45" r="2.5" fill="#fff"/>',
+ party:'<g stroke="#8e4ec6" stroke-width="3"><path d="M30 40h60l-4 20h-18l-4-8h-8l-4 8h-18z" fill="#c084fc"/><circle cx="40" cy="44" r="2" fill="#ffd43b"/><circle cx="80" cy="44" r="2" fill="#ffd43b"/><circle cx="60" cy="42" r="2" fill="#2fbf71"/><path d="M30 46l-9-3M90 46l9-3" fill="none"/></g>',
+ pirate:'<path d="M22 36L98 58" stroke="#222" stroke-width="3"/><ellipse cx="74" cy="51" rx="13" ry="11" fill="#222"/><text x="74" y="56" font-size="11" text-anchor="middle">☠️</text>',
+ mask:'<path d="M26 44q34-14 68 0q2 14-10 18q-12 2-18-6h-12q-6 8-18 6q-12-4-10-18z" fill="#e5484d" stroke="#8b0000" stroke-width="2"/><ellipse cx="46" cy="50" rx="7" ry="5" fill="#2b2d8e"/><ellipse cx="74" cy="50" rx="7" ry="5" fill="#2b2d8e"/><path d="M26 46l-8 6M94 46l8 6" stroke="#e5484d" stroke-width="4"/>',
+ mono:'<circle cx="74" cy="50" r="12" fill="rgba(255,255,255,.2)" stroke="#d4a106" stroke-width="3.5"/><path d="M74 62q4 14-6 22" stroke="#d4a106" stroke-width="2" fill="none"/>',
+ laser:'<g><rect x="30" y="42" width="60" height="16" rx="8" fill="#111" stroke="#ff3b3b" stroke-width="2"/><rect x="34" y="47" width="52" height="6" rx="3" fill="#ff3b3b"><animate attributeName="opacity" values="1;.3;1" dur="1.2s" repeatCount="indefinite"/></rect></g>'};
+const glSvg=(v,px=40)=>`<svg viewBox="16 30 88 40" width="${px}" height="${px*40/88}" aria-hidden="true">${GLS[v.slice(2)]}</svg>`;
 const SECS=[['col','🎨 Boyalar'],['hat','🎩 Şapkalar'],['eye','👓 Gözlükler'],['hand','🎈 Elinde']];
 const THEMES=[['','Klasik','🎨'],['dino','Dinozor','🦕'],['uzay','Uzay','🚀'],['deniz','Deniz','🐠'],['prenses','Prenses','👑'],['araba','Arabalar','🚗']];
 function robotInner(){const w=S.wear||{};let s=ROBOT;if(w.col)s=s.split('fill="#ffc93c"').join(`fill="${w.col}"`);
-  if(w.eye)s+=`<text x="60" y="64" font-size="44" text-anchor="middle">${w.eye}</text>`;
+  if(w.eye)s+=w.eye.startsWith('g:')?(GLS[w.eye.slice(2)]||''):`<text x="60" y="64" font-size="44" text-anchor="middle">${w.eye}</text>`;
   if(w.hat)s+=`<text x="60" y="30" font-size="50" text-anchor="middle">${w.hat}</text>`;
   if(w.hand)s+=`<text x="112" y="138" font-size="34" text-anchor="middle">${w.hand}</text>`;return s}
 function applyTheme(){document.documentElement.dataset.th=S.theme||'';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--main').trim()||'#2b2d8e'}
@@ -1449,7 +1473,7 @@ applyTheme();
 function shop(){S.own=S.own||[];S.wear=S.wear||{};let selI=-1;
   const draw=()=>{app.innerHTML=`<h1 style="font-size:clamp(28px,5vw,42px);margin:0 0 10px">🤖 Robotum</h1><div class="shopwrap"><div class="shopbot">${robot('sbot')}<div><div class="coins">⭐ ${S.coins||0} yıldız</div><p class="small muted" style="margin:0">Oyunları bitirdikçe yıldız kazanırsın. Bir şeye dokun, dinle; almak için bir daha dokun.</p></div></div><div>
     ${SECS.map(([k,t])=>`<section class="shopsec"><h2>${t}</h2><div class="items">${SHOP.map((it,i)=>it.k!==k?'':(()=>{const own=S.own.includes(it.n),on=S.wear[k]===it.v;
-      return `<button class="item ${on?'on':''} ${own?'':'lock'} ${selI===i?'sel':''}" data-i="${i}">${k==='col'?`<i class="sw" style="background:${it.v}"></i>`:`<span class="e">${it.v}</span>`}<span>${on?'✓ Giyili':own?'Giy':'⭐ '+it.p}</span></button>`})()).join('')}</div></section>`).join('')}
+      return `<button class="item ${on?'on':''} ${own?'':'lock'} ${selI===i?'sel':''}" data-i="${i}">${k==='col'?`<i class="sw" style="background:${it.v}"></i>`:it.v.startsWith('g:')?`<span class="e" style="display:grid;place-items:center;height:44px;background:#e9eefb;border-radius:10px;padding:0 4px">${glSvg(it.v,64)}</span>`:`<span class="e">${it.v}</span>`}<span>${on?'✓ Giyili':own?'Giy':'⭐ '+it.p}</span></button>`})()).join('')}</div></section>`).join('')}
     <section class="shopsec"><h2>🖼️ Tema</h2><div class="items">${THEMES.map(([k,n,e])=>`<button class="item ${(S.theme||'')===k?'on':''}" data-th="${k}"><span class="e">${e}</span><span>${n}</span></button>`).join('')}</div></section></div></div>`;
     app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;save();applyTheme();say(THEMES.find(t=>t[0]===S.theme)[1]+' teması.');draw()});
     app.querySelectorAll('.item[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=SHOP[i],own=S.own.includes(it.n);
