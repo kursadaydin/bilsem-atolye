@@ -1103,15 +1103,15 @@ const app=document.getElementById('app');
 /* Sarı hoparlör düğmeleri: yazıyı okuyamayan çocuk için dokununca sesli okur (ses ayarı kapalı olsa bile) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.stopPropagation();const old=S.voice;S.voice=true;say(b.dataset.say);S.voice=old},true);
 let view='home',sess=null;
-const GROUPS=[['home'],['gy','mu','exam'],['learn'],['robot','album','draw'],['parent','settings']];
-const SUBN={gy:'🧠 Düşünme',mu:'🎵 Müzik',exam:'📝 Tablet provası',robot:'🤖 Robotum',album:'📒 Albüm',draw:'🎨 Resim yap',parent:'📊 İlerleme',settings:'⚙️ Ayarlar'};
+const GROUPS=[['home'],['gy','mu','exam','zk'],['learn','zlearn'],['robot','album','draw'],['parent','settings']];
+const SUBN={gy:'🎓 BİLSEM · Düşünme',mu:'🎓 BİLSEM · Müzik',exam:'📝 Tablet provası',zk:'🧩 Genel zeka oyunları',learn:'🎓 BİLSEM hazırlık',zlearn:'🧩 Genel zeka oyunları',robot:'🤖 Robotum',album:'📒 Albüm',draw:'🎨 Resim yap',parent:'📊 İlerleme',settings:'⚙️ Ayarlar'};
 const grpOf=v=>GROUPS.find(g=>g.includes(v))||[v];
 function setNav(v){const g=grpOf(v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',g.includes(b.dataset.v)));
   const sub=document.getElementById('sub');sub.hidden=g.length<2;if(g.length>1){sub.innerHTML=`<div>${g.map(x=>`<button data-v="${x}" class="${x===v?'on':''}">${SUBN[x]}</button>`).join('')}</div>`}}
 document.getElementById('sub').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 document.getElementById('logo').onclick=()=>{if(!document.body.classList.contains('nologin'))go('home')};
 function go(v){MS=null;document.body.classList.remove('race-c','race-p');setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
-  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,album:album,draw:draw,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
+  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,zk:()=>zkList(),zlearn:()=>zlearn(),album:album,draw:draw,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 
 function starsFor(m){const l=lvl(m);return '★'.repeat(l)+'☆'.repeat(3-l)+' '+['Basit','Kolay','Zor'][l-1]}
@@ -1715,8 +1715,11 @@ function parent(){
 }
 
 window.__gens=MODS;
+/* zeka.js için köprü: ana betik bir blok içinde, const/let'ler dışarıdan görünmez */
+window.__zk={get S(){return S},get tok(){return lessonTok},app,esc,SPK,save,pick,shuffle};
 boot();
 }
 </script>
+<script src="zeka.js"></script>
 </body>
 </html>
