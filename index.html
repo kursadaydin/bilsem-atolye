@@ -265,7 +265,7 @@ body.nologin #nav,body.nologin #sub{display:none!important}
 .plist{display:grid;gap:10px;width:min(440px,100%)}.prow{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 14px;text-align:left;color:var(--ink);font-size:18px}.prow .av{font-size:40px}.prow b{flex:1}.prow small{color:var(--soft)}.prow>span:last-child{font-size:26px;color:var(--soft)}
 .avs.small{grid-template-columns:repeat(6,1fr);gap:6px}.avs.small button{font-size:26px;border-radius:12px}
 .drawtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}.scns{display:flex;gap:6px}.scns button{font-size:28px;width:52px;height:52px;border-radius:14px;border:3px solid var(--line);background:var(--card)}.scns button.on{border-color:var(--accent,#ff7a59);transform:scale(1.08)}
-.stage{position:relative;width:100%;aspect-ratio:4/3;max-height:62vh;border-radius:20px;overflow:hidden;container-type:inline-size;touch-action:none;border:3px solid var(--line);margin:0 auto}
+#stg.stage{position:relative;width:100%;aspect-ratio:4/3;max-height:62vh;border-radius:20px;overflow:hidden;container-type:inline-size;touch-action:none;border:3px solid var(--line);margin:0 auto}
 .dit{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:grab;user-select:none;-webkit-user-select:none}.dit.sel{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 6px #ffb400)}
 .dtools{display:flex;gap:8px;justify-content:center;margin:10px 0}.dtools .btn{font-size:24px;padding:8px 18px}.dtools.dim #dbig,.dtools.dim #dsml,.dtools.dim #ddel{opacity:.35}
 .tray{display:flex;flex-wrap:wrap;gap:6px;max-height:30vh;overflow:auto;padding:8px;background:var(--card);border-radius:16px;border:3px solid var(--line)}.tray button{font-size:34px;width:56px;height:56px;border:0;background:transparent;border-radius:12px}.tray button:active{background:var(--line)}
@@ -1714,6 +1714,12 @@ function parent(){
     d.querySelector('#n').onclick=()=>d.remove();d.querySelector('#y').onclick=()=>{S.levels={};S.hist=[];S.learned={};S.stk=[];save();d.remove();parent()}};
 }
 
+/* Oyun ekranları tablette tam sayfa: içerik görünür alandan taşarsa bütün ekran orantılı küçülür, kaydırma gerekmez */
+function fitScreen(){if(!app.querySelector('.q,#stg')){app.style.zoom='';return}app.style.zoom='';
+  const r=app.getBoundingClientRect(),top=r.top+scrollY,h=Math.max(...[...app.children].map(c=>c.getBoundingClientRect().bottom))-r.top,avail=innerHeight-top-8;
+  if(h>avail)app.style.zoom=Math.max(.55,avail/h).toFixed(3)}
+let fitRaf=0;const fitSoon=()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitScreen)};
+new MutationObserver(fitSoon).observe(app,{childList:true,subtree:true});addEventListener('resize',fitSoon);app.addEventListener('load',fitSoon,true);
 window.__gens=MODS;
 /* zeka.js için köprü: ana betik bir blok içinde, const/let'ler dışarıdan görünmez */
 window.__zk={get S(){return S},get tok(){return lessonTok},app,esc,SPK,save,pick,shuffle};
