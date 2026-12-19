@@ -13,7 +13,7 @@ const css=`.zgrid{display:grid;gap:4px;margin:auto;touch-action:manipulation}
 .zc.bad{outline:3px solid var(--bad)}
 .zpyr{display:grid;gap:6px;justify-items:center;margin:auto}
 .zpyr div{display:flex;gap:6px}
-.zpyr button{width:clamp(40px,11vw,58px);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);background:var(--card);font-weight:900;font-size:clamp(18px,5vw,26px);color:var(--ink)}
+.zpyr button{width:min(58px,11vw,7vh);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);background:var(--card);font-weight:900;font-size:clamp(18px,5vw,26px);color:var(--ink)}
 .zpyr button.on{background:var(--coral);border-color:var(--coral);color:#fff}
 .zclue{font-weight:900;color:var(--soft);font-size:clamp(14px,3.6vw,20px);line-height:1.1;display:flex;align-items:flex-end;justify-content:center;gap:4px}
 .zclue.v{flex-direction:column;justify-content:flex-end;align-items:center}
@@ -35,7 +35,9 @@ const css=`.zgrid{display:grid;gap:4px;margin:auto;touch-action:manipulation}
 .zcl .s{width:20px;height:20px;border-radius:50%}
 .zsvg{width:100%;max-width:min(520px,92vw);touch-action:none;user-select:none;display:block;margin:auto}
 .zctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.zwrap{display:grid;gap:14px;justify-items:center;width:100%}`;
+.zwrap{display:grid;gap:10px;justify-items:center;width:100%}
+.zq{gap:8px;padding:10px}.zq .stage{min-height:0;padding:8px;aspect-ratio:auto;max-height:none;touch-action:auto;border:0;overflow:visible}.zq .cap{min-height:0;font-size:17px}
+.zq .zctl,.zq .lctl{gap:6px}.zq .zctl .btn,.zq .lctl .btn{min-height:42px;padding:8px 14px;font-size:16px}`;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 
 const ri=n=>Math.floor(Math.random()*n),rng=n=>[...Array(n).keys()];
@@ -251,12 +253,17 @@ function zkList(){app.innerHTML=`<h1 style="font-size:clamp(30px,5vw,44px);margi
   <div class="grid">${Object.entries(ZG).map(([id,g])=>`<div class="card"><div style="font-size:46px;line-height:1">${g.i}</div><div style="display:flex;gap:10px;align-items:center"><button class="spk" data-say="${esc(g.n+'. '+g.d)}" aria-label="${esc(g.n)} oyununu dinle">${SPK}</button><h3>${g.n}</h3></div><p class="small muted" style="margin:0">${g.d}</p>${zst()[id]?`<span class="small" style="color:var(--ok);font-weight:800">✓ ${zst()[id]} kez çözüldü</span>`:''}<div class="dif"><button class="btn small" data-z="${id}" data-h="0">🙂 Kolay</button><button class="btn sun small" data-z="${id}" data-h="1">🔥 Zor</button></div></div>`).join('')}</div>`;
   app.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>zkPlay(b.dataset.z,+b.dataset.h))}
 
-function board(g,P,st,host,ro,onChange){const draw=()=>{host.innerHTML=g.view(P,st,ro);if(!ro&&g.bind){const svg=host.querySelector('svg');g.bind(P,st,svg,()=>{svg.innerHTML=g.view(P,st,ro).replace(/^<svg[^>]*>|<\/svg>$/g,'');onChange&&onChange()})}};
+function board(g,P,st,host,ro,onChange){const draw=()=>{host.innerHTML=g.view(P,st,ro);requestAnimationFrame(()=>fitBoard(host));[150,500].forEach(t=>setTimeout(()=>fitBoard(host),t));if(!ro&&g.bind){const svg=host.querySelector('svg');g.bind(P,st,svg,()=>{svg.innerHTML=g.view(P,st,ro).replace(/^<svg[^>]*>|<\/svg>$/g,'');onChange&&onChange()})}};
   if(!ro&&!g.bind)host.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(g.tap(P,st,b)){draw();onChange&&onChange()}};
   draw();return draw}
+/* Tahtayı ekrana sığdır: tablette kaydırmadan bütün oyun görünsün */
+function fitBoard(host){const q=host.closest('.q'),b=host.firstElementChild;if(!q||!b)return;b.style.maxWidth='';
+  const sg=host.closest('.stage'),over=Math.max(q.getBoundingClientRect().bottom-innerHeight+6,sg?host.getBoundingClientRect().bottom-sg.getBoundingClientRect().bottom+8:0);if(over<=0)return;const h=b.getBoundingClientRect().height,w=b.getBoundingClientRect().width;
+  if(h>over)b.style.maxWidth=Math.max(170,w*(h-over)/h)+'px'}
+addEventListener('resize',()=>{const h=document.querySelector('.zq #zb');h&&fitBoard(h)});
 
 function zkPlay(id,h){const g=ZG[id];let P=g.gen(h),st=g.init(P),won=false;setNav('zk');
-  app.innerHTML=`<div class="q"><div class="qtop"><b>${g.i} ${esc(g.n)} · ${h?'Zor':'Kolay'}</b><div style="display:flex;gap:8px"><button class="spk" id="zs" aria-label="Kuralları dinle">${SPK}</button><button class="btn alt small" id="zx">Çık</button></div></div>
+  app.innerHTML=`<div class="q zq"><div class="qtop"><b>${g.i} ${esc(g.n)} · ${h?'Zor':'Kolay'}</b><div style="display:flex;gap:8px"><button class="spk" id="zs" aria-label="Kuralları dinle">${SPK}</button><button class="btn alt small" id="zx">Çık</button></div></div>
    <div class="stage"><div class="zwrap" id="zb"></div></div><p class="cap" id="zcap">${esc(g.d)}</p>
    <div class="zctl"><button class="btn alt" id="zr">🧹 Sil</button><button class="btn" id="zc" style="background:var(--ok)">✓ Kontrol et</button><button class="btn sun" id="zn">🔄 Yeni bulmaca</button><button class="btn alt" id="zh">💡 Çözüm</button></div></div>`;
   const host=app.querySelector('#zb'),cap=app.querySelector('#zcap');
@@ -278,7 +285,7 @@ function zlearn(){const L=B.S.zkl||{};app.innerHTML=`<h1 style="font-size:clamp(
 
 function zLesson(id){const tok=B.tok,g=ZG[id],P=g.gen(0);
   const steps=[...g.r.map(s=>({s,ro:0})),{s:'İşte çözülmüş bir örnek. Kurallara uyduğuna dikkat et.',ro:1},{s:'Şimdi sıra sende! Denemek için yeşil düğmeye dokun.',end:1}];steps[0].s=g.n+'. '+steps[0].s;
-  app.innerHTML=`<div class="q"><div class="qtop"><b>${g.i} ${esc(g.n)} · Ders</b><div class="dots ldot" id="ld">${steps.map(()=>'<i></i>').join('')}</div><button class="btn alt small" id="lx">Çık</button></div>
+  app.innerHTML=`<div class="q zq"><div class="qtop"><b>${g.i} ${esc(g.n)} · Ders</b><div class="dots ldot" id="ld">${steps.map(()=>'<i></i>').join('')}</div><button class="btn alt small" id="lx">Çık</button></div>
    <div class="stage"><div class="zwrap" id="zb"></div></div><p class="cap" id="cap"></p>
    <div class="lctl"><button class="btn alt" id="lp">⏮ Geri</button><button class="btn sun" id="lr">🔁 Tekrar</button><button class="btn" id="ln">İleri ⏭</button></div></div>`;
   const host=app.querySelector('#zb'),cap=app.querySelector('#cap'),dots=[...app.querySelectorAll('#ld i')];let i=0,seq=0;
