@@ -221,8 +221,8 @@ const loop={n:'Patika',i:'〰️',d:'Bütün boş karelerden geçen kapalı bir 
  check:()=>''};
 
 /* ---------- 8) ABC BAĞLAMA ---------- */
-const abc={n:'ABC bağlama',i:'🔤',d:'Aynı harfleri çizgiyle birleştir, bütün noktalardan geç.',drag:1,
- r:['Aynı harfleri yatay ve dikey çizgilerle birbirine bağla.','Bütün noktalardan geçmelisin.','Çizgiler birbirini kesemez ve başka harfin üstünden geçemez.','Bir harfe dokun ve parmağını kaydırarak eşine kadar götür.'],
+const abc={n:'ABC bağlama',i:'🔤',d:'Aynı harfleri çizgiyle birleştir. En kısa yolu bulmaya çalış.',drag:1,
+ r:['Aynı harfleri yatay ve dikey çizgilerle birbirine bağla.','Bütün noktalardan geçmen gerekmez. En kısa yoldan bağlarsan daha güzel olur.','Çizgiler birbirini kesemez ve başka harfin üstünden geçemez.','Bir harfe dokun ve parmağını kaydırarak eşine kadar götür.'],
  gen(h){const k=h?5:3;for(let t=0;t<100;t++){const L=blockLoop(h?3:2,h?3:2,0),c=L.cyc,n=c.length,off=ri(n),cy=rng(n).map(i=>c[(i+off)%n]);
    const cut=[0];let ok=true;const lens=[];let rem=n;for(let j=0;j<k;j++){const left=k-j-1,mx=rem-left*3,ln=j===k-1?rem:3+ri(Math.max(1,mx-3+1));if(ln<3){ok=false;break}lens.push(ln);rem-=ln}if(!ok||rem!==0)continue;
    const segs=[];let p=0;lens.forEach(l=>{segs.push(cy.slice(p,p+l));p+=l});const ends={};segs.forEach((s,j)=>{ends[s[0]]=j;ends[s[s.length-1]]=j});
@@ -239,7 +239,7 @@ const abc={n:'ABC bağlama',i:'🔤',d:'Aynı harfleri çizgiyle birleştir, bü
        if(P.ends[b]!==undefined&&P.ends[b]!==cur)return;if(P.ends[b]===cur&&b===p[0])return;
        const o=owner(b);if(o===cur){st.paths[cur]=p.slice(0,p.indexOf(b)+1);redraw();return}if(o>=0){const q=st.paths[o];st.paths[o]=q.slice(0,q.indexOf(b))}
        p.push(b);redraw()})},
- full(P,st){const cov=new Set();for(let j=0;j<P.k;j++){const p=st.paths[j];if(p.length<2||P.ends[p[0]]!==j||P.ends[p[p.length-1]]!==j||p[0]===p[p.length-1])return false;p.forEach(i=>cov.add(i))}return cov.size===P.W*P.H},
+ full(P,st){const cov=new Set();for(let j=0;j<P.k;j++){const p=st.paths[j];if(p.length<2||P.ends[p[0]]!==j||P.ends[p[p.length-1]]!==j||p[0]===p[p.length-1])return false;p.forEach(i=>cov.add(i))}return true},
  check:()=>''};
 
 const ZG={pyr,sky,nono,star,pent,col,loop,abc};
