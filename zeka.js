@@ -11,6 +11,8 @@ const css=`.zgrid{display:grid;gap:4px;margin:auto;touch-action:manipulation}
 .zc.x{color:var(--bad)}
 .zc.k{background:#222;border-color:#222}
 .zc.bad{outline:3px solid var(--bad)}
+.zbadf{outline:4px solid var(--bad);outline-offset:4px;border-radius:12px;animation:zsh .4s}
+@keyframes zsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .zpyr{display:grid;gap:6px;justify-items:center;margin:auto}
 .zpyr div{display:flex;gap:6px}
 .zpyr button{width:min(58px,11vw,7vh);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);background:var(--card);font-weight:900;font-size:clamp(18px,5vw,26px);color:var(--ink)}
@@ -211,7 +213,7 @@ const ctr=i=>W=>[(i%W)*CS+CS/2,Math.floor(i/W)*CS+CS/2];
 /* ---------- 7) PATİKA ---------- */
 const loop={n:'Patika',i:'〰️',d:'Bütün boş karelerden geçen kapalı bir yol çiz.',drag:1,
  r:['Boş karelerden yatay ve dikey çizgilerle geçerek kapalı bir yol çiz.','Boş karelerin hepsinden geçmelisin. Siyah karelerden geçemezsin.','Çapraz çizgi çizemezsin, çizgiler birbirini kesemez.','Parmağını kareden kareye kaydırarak çiz. Aynı çizginin üstünden geri geçersen silinir.'],
- gen(h){const L=h?blockLoop(4,4,2+ri(2)):blockLoop(3,3,1);return{W:L.W,H:L.H,blk:L.blk,sol:L.E}},
+ gen(h){const L=h?blockLoop(4,4,2+ri(2)):blockLoop(3,3,1);return{W:L.W,H:L.H,blk:L.blk,sol:L.E,cyc:L.cyc}},
  init:()=>({E:new Set()}),solved:P=>({E:new Set(P.sol)}),
  view(P,st){const {W,H}=P;let s='';for(let i=0;i<W*H;i++){const x=(i%W)*CS,y=Math.floor(i/W)*CS;s+=`<rect x="${x}" y="${y}" width="${CS}" height="${CS}" fill="${P.blk.includes(i)?'#222':'var(--card)'}" stroke="#8886" stroke-width="1.5"/>`}
    st.E.forEach(k=>{const [a,b]=k.split('-').map(Number),[x1,y1]=ctr(a)(W),[x2,y2]=ctr(b)(W);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3b7dd8" stroke-width="9" stroke-linecap="round"/>`});
@@ -244,6 +246,32 @@ const abc={n:'ABC bağlama',i:'🔤',d:'Aynı harfleri çizgiyle birleştir. En 
  full(P,st){const cov=new Set();for(let j=0;j<P.k;j++){const p=st.paths[j];if(p.length<2||P.ends[p[0]]!==j||P.ends[p[p.length-1]]!==j||p[0]===p[p.length-1])return false;p.forEach(i=>cov.add(i))}return true},
  check:()=>''};
 
+
+/* ---------- ders gösterimleri: her kural tahtada adım adım oynatılır ---------- */
+const thin=(a,m=12)=>{if(a.length<=m)return a;const o=[];for(let j=0;j<m;j++)o.push(a[Math.round(j*(a.length-1)/(m-1))]);return o};
+const cyc3=(mk,n)=>rng(n+1).map(v=>mk(v));
+const SEQ={
+ pyr:P=>P.sol.map((_,r)=>({sel:P.sol.map((v,j)=>j<=r?v:-1)})),
+ sky:P=>{const o=[],g=P.sol.map(r=>r.map(()=>0));P.sol.forEach((row,r)=>row.forEach((v,k)=>{g[r][k]=v;o.push({g:g.map(x=>x.slice())})}));return o},
+ nono:P=>P.sol.map((_,r)=>({g:P.sol.map((row,j)=>j<=r?row.slice():row.map(()=>0))})),
+ star:P=>P.sol.map((_,r)=>{const g=Array(P.n*P.n).fill(0);P.sol.forEach((c,j)=>{if(j<=r)g[j*P.n+c]=1});return{g}}),
+ pent:P=>{const o=[],place={};P.sol.used.forEach((k,i)=>{place[k]=P.sol.pl[i].map(([r,c])=>r*P.W+c);o.push({place:{...place},sel:null,o:{}})});return o},
+ col:P=>{const g=Array(9).fill(-1),o=[];[...P.clues.filter(q=>q.p!==undefined),...P.clues.filter(q=>q.x)].forEach(q=>{g[P.pos[q.c]]=q.c;o.push({g:g.slice(),sel:null})});return o},
+ loop:P=>{const c=P.cyc,o=[],E=new Set();c.forEach((a,j)=>{const b=c[(j+1)%c.length];E.add(a<b?a+'-'+b:b+'-'+a);o.push({E:new Set(E)})});return o},
+ abc:P=>{const o=[],paths=P.sol.map(()=>[]);P.sol.forEach((s,j)=>s.forEach(i=>{paths[j].push(i);if(paths[j].length>1)o.push({paths:paths.map(p=>p.slice())})}));return o}};
+const DEMO={
+ pyr:(P,k,d)=>k===0?[P.sol.map(()=>-1),P.sol.map((v,j)=>j?-1:v)].map(sel=>({st:{sel}})):d,
+ sky:(P,k,d)=>k===0?d.slice(0,P.n):k===3?cyc3(v=>({st:{g:P.sol.map((r,i)=>r.map((_,j)=>!i&&!j?v:0))}}),P.n):d,
+ nono:(P,k,d)=>k===3?cyc3(v=>({st:{g:P.sol.map((r,i)=>r.map((_,j)=>!i&&!j?v%3:0))}}),3):d,
+ star:(P,k,d)=>{if(k===3)return cyc3(v=>({st:{g:Array(P.n*P.n).fill(0).map((_,i)=>i?0:v%3)}}),3);
+   if(k===2){const c=P.sol[0],g=Array(P.n*P.n).fill(0);g[c]=1;const nb=c+P.n+(c>0?-1:1),b=g.slice();b[nb]=1;const x=g.slice();for(let r=0;r<2;r++)for(let q=c-1;q<=c+1;q++)if(q>=0&&q<P.n&&r*P.n+q!==c)x[r*P.n+q]=2;return[{st:{g}},{st:{g:b},bad:1},{st:{g:x}},...d.slice(1)]}return d},
+ pent:(P,k,d)=>{if(k===0)return d.slice(0,1);if(k===2){const f=P.sol.used[0];return[0,1,2,3].map(r=>({st:{place:{},sel:f,o:{[f]:r}}})).concat(d.slice(0,1))}
+   if(k===3)return[d[0],{st:{place:{},sel:P.sol.used[0],o:{}}}];return d},
+ col:(P,k,d)=>k===0?d.filter((_,j)=>j<P.clues.filter(q=>q.p!==undefined).length):d,
+ loop:(P,k,d)=>k===3?d.concat([d[d.length-2]]):d,
+ abc:(P,k,d)=>k===0||k===3?d.slice(0,P.sol[0].length-1):d};
+function demo(id,P,k){const seq=SEQ[id](P);let d=thin(seq).map(st=>({st}));const f=DEMO[id];d=f?f(P,k,d):d;
+  return d.map(x=>x.st?x:{st:x}).map(x=>({...x,st:x.st.E?{E:new Set(x.st.E)}:JSON.parse(JSON.stringify(x.st))}))}
 const ZG={pyr,sky,nono,star,pent,col,loop,abc};
 window.ZG=ZG;
 const zst=()=>(B.S.zk=B.S.zk||{});
@@ -284,7 +312,7 @@ function zlearn(){const L=B.S.zkl||{};app.innerHTML=`<h1 style="font-size:clamp(
   app.querySelectorAll('[data-zl]').forEach(b=>b.onclick=()=>zLesson(b.dataset.zl))}
 
 function zLesson(id){const tok=B.tok,g=ZG[id],P=g.gen(0);
-  const steps=[...g.r.map(s=>({s,ro:0})),{s:'İşte çözülmüş bir örnek. Kurallara uyduğuna dikkat et.',ro:1},{s:'Şimdi sıra sende! Denemek için yeşil düğmeye dokun.',end:1}];steps[0].s=g.n+'. '+steps[0].s;
+  const steps=[...g.r.map((s,k)=>({s,ro:0,k})),{s:'İşte çözülmüş bir örnek. Kurallara uyduğuna dikkat et.',ro:1},{s:'Şimdi sıra sende! Denemek için yeşil düğmeye dokun.',end:1}];steps[0].s=g.n+'. '+steps[0].s;
   app.innerHTML=`<div class="q zq"><div class="qtop"><b>${g.i} ${esc(g.n)} · Ders</b><div class="dots ldot" id="ld">${steps.map(()=>'<i></i>').join('')}</div><button class="btn alt small" id="lx">Çık</button></div>
    <div class="stage"><div class="zwrap" id="zb"></div></div><p class="cap" id="cap"></p>
    <div class="lctl"><button class="btn alt" id="lp">⏮ Geri</button><button class="btn sun" id="lr">🔁 Tekrar</button><button class="btn" id="ln">İleri ⏭</button></div></div>`;
@@ -292,7 +320,9 @@ function zLesson(id){const tok=B.tok,g=ZG[id],P=g.gen(0);
   const show=k=>{if(tok!==B.tok)return;i=Math.max(0,Math.min(k,steps.length-1));const my=++seq,s=steps[i];
     if(s.end){host.innerHTML=`<div style="display:grid;gap:14px;justify-items:center"><div class="emo pop">🎉</div><button class="btn" id="try" style="background:var(--ok)">Şimdi sen dene</button><button class="btn alt" id="back">Başka oyun</button></div>`;host.querySelector('#try').onclick=()=>zkPlay(id,0);host.querySelector('#back').onclick=()=>go('zlearn');
       B.S.zkl={...(B.S.zkl||{}),[id]:new Date().toLocaleDateString('tr-TR')};save()}
-    else board(g,P,s.ro?g.solved(P):g.init(P),host,true);
+    else if(s.k!==undefined){const fr=demo(id,P,s.k);let f=0;const tick=()=>{if(my!==seq||tok!==B.tok||!host.isConnected)return;const x=fr[f];board(g,P,x.st.E?{E:new Set(x.st.E)}:JSON.parse(JSON.stringify(x.st)),host,true);
+        const b=host.firstElementChild;if(b&&x.bad)b.classList.add('zbadf');f=(f+1)%fr.length;setTimeout(tick,f===0?1600:x.bad?1400:850)};tick()}
+    else board(g,P,g.solved(P),host,true);
     cap.textContent=s.s;dots.forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('done',j<i)});
     speakThen(s.s,()=>{if(my===seq&&tok===B.tok&&i<steps.length-1)setTimeout(()=>{if(my===seq&&tok===B.tok)show(i+1)},700)})};
   app.querySelector('#lp').onclick=()=>show(i-1);app.querySelector('#ln').onclick=()=>show(i+1);app.querySelector('#lr').onclick=()=>show(i);app.querySelector('#lx').onclick=()=>go('zlearn');show(0)}
