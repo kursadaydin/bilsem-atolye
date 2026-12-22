@@ -126,7 +126,13 @@ def kt_q(x):
     if x is None:
         return None
     if isinstance(x, list):
-        return {'t': 'z', 'a': [pc(a) for a, z in x], 'z': pc(x[0][1])}
+        return {'t': 'z', 'a': [pc(a) for a, z in x], 'z': pc(x[0][1]), 'c': 1}
+    if x[0] == 'y':
+        return {'t': 'z', 'a': [], 'z': pc(x[1]), 'c': 1, 'ny': 1}
+    if x[0] == 'c':
+        return {'t': 'c', 'k': x[1], 'ch': x[2]}
+    if x[0] == 's':
+        return {'t': 's', 'k': x[1], 'b': [pc(b) for b in x[2]]}
     if x[0] == 'n':
         return {'t': 'n', 'k': x[1], 'u': x[2]}
     if x[0] == 'm':
