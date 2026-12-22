@@ -130,7 +130,7 @@ def kt_q(x):
     if x[0] == 'y':
         return {'t': 'z', 'a': [], 'z': pc(x[1]), 'c': 1, 'ny': 1}
     if x[0] == 'c':
-        return {'t': 'c', 'k': x[1], 'ch': x[2]}
+        return {'t': 'c', 'k': x[1], 'ch': x[2], 'u': x[3]}
     if x[0] == 's':
         return {'t': 's', 'k': x[1], 'b': [pc(b) for b in x[2]]}
     if x[0] == 'n':
