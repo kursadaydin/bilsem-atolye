@@ -15,7 +15,7 @@ function pickBook(kind){const D=B();const S=st();
     return `<div class="card dmbook" data-b="${b.id}"><div class="ic" style="background:#fde7ef">${b.i}</div><b>${esc(b.t)}</b><div class="small">${kind==='play'?`${n} ${b.id==='sb'?'soru':'sayfa'}`:`${n} anlatım sayfası`}</div><div class="prog"><i style="width:${n?d/n*100:0}%"></i></div><div class="small">${d} / ${n}</div><button class="btn">${kind==='play'?(d?'Devam et':'Başla'):'Aç'}</button></div>`}).join('')}</div>
   <section class="albpage"><h2>👩‍🏫 Demet Öğretmen koleksiyonu <small>${S.dstk.length}/${DSTK.length}</small></h2><p class="small muted" style="margin:0 0 8px">Bu çıkartmalar yalnızca Demet Öğretmen sorularını bitirince gelir.</p><div class="slots">${DSTK.map(([e,nm])=>S.dstk.includes(e)?`<span class="slot has dms" data-say="${esc(nm)}">${e}</span>`:`<span class="slot" data-say="Demet Öğretmen sorularını çözdükçe bu çıkartma açılacak">?</span>`).join('')}</div></section>`;
   D.app.querySelectorAll('.dmbook').forEach(c=>c.onclick=()=>{const b=books().find(x=>x.id===c.dataset.b);kind==='play'?player(b,S.dpos[b.id]||0):reader(b,S.dlp[b.id]||0)});
-  D.say(kind==='play'?'Demet Öğretmen ile oyna. Bir kitap seç.':'Demet Öğretmen ile öğren. Bir kitap seç.')}
+  D.say(kind==='play'?'Bir kitap seç.':'Bir kitap seç.')}
 
 function reader(b,i){const D=B(),S=st();i=Math.max(0,Math.min(i,b.learn.length-1));S.dlp[b.id]=Math.max(S.dlp[b.id]||0,i+1);D.save();const pg=b.learn[i];
   D.app.innerHTML=`<div class="dmbar"><button class="btn alt" id="bk">◀ Kitaplar</button><b>${b.i} ${esc(b.t)} · ${i+1}/${b.learn.length}</b><button class="btn" id="rd">🔊 Anlat</button></div>
@@ -32,18 +32,18 @@ function player(b,i){const _q=b.play[Math.max(0,Math.min(i,b.play.length-1))];if
   <div id="fb" class="dmfb"></div>
   <div class="dmnav"><button class="btn alt" id="pv" ${i?'':'disabled'}>◀ Önceki</button>${quiz?'':'<button class="btn alt" id="cl">🧽 Temizle</button><button class="btn" id="dn">✓ Bitirdim</button>'}<button class="btn ${quiz?'':'alt'}" id="nx">Sonraki ▶</button></div></div>`;
   const $=s=>D.app.querySelector(s),fb=$('#fb');
-  const read=()=>D.say(quiz?sayQ(q.say)+' Doğru resme dokun.':q.say+' Cevaplarını resmin üstüne dokunarak işaretle. Bitince Bitirdim düğmesine bas.');read();
+  const read=()=>D.say(quiz?sayQ(q.say):q.say+' Cevaplara dokun.');read();
   $('#rd').onclick=read;$('#bk').onclick=()=>pickBook('play');$('#pv').onclick=()=>player(b,i-1);$('#nx').onclick=()=>player(b,i+1);
   if(quiz){let wrong=0,done=false;
     D.app.querySelectorAll('.dmo').forEach(o=>o.onclick=()=>{if(done)return;const L=o.dataset.l;
       if(L===q.k){done=true;o.classList.add('ok');D.chime(true);const first=!wrong&&!S.dm[q.img];S.dm[q.img]=1;if(first)S.coins=(S.coins||0)+1;D.save();
         let stk=null;const tn=q.lbl.match(/Test (\d+)/);const same=b.play.filter(x=>x.lbl.startsWith(tn[0]+' '));if(same.every(x=>S.dm[x.img])&&!S.dmt?.[tn[0]]){S.dmt=S.dmt||{};S.dmt[tn[0]]=1;stk=giveSticker()}
         fb.innerHTML=`<div class="dmok"><b>Aferin! ${first?'⭐ +1':''}</b><p>${esc(q.sol)}</p>${stk?`<div class="newstk"><b>🎁 Demet Öğretmen çıkartması!</b><div><span class="stk">${stk}</span></div></div>`:''}</div>`;
-        D.say('Aferin! '+(q.sol||''));if(stk){D.confetti(80);D.fanfare();D.say('Testi bitirdin! Yeni özel çıkartma: '+dname(stk),true)}
+        D.say('Aferin!');if(stk){D.confetti(80);D.fanfare();D.say('Testi bitirdin! Yeni özel çıkartma: '+dname(stk),true)}
         $('#nx').classList.add('pulse')}
       else{wrong++;o.classList.add('no');D.chime(false);
-        if(wrong>=2){done=true;D.app.querySelector(`.dmo[data-l="${q.k}"]`).classList.add('ok');fb.innerHTML=`<div class="dmno"><b>Doğru cevap burada.</b><p>${esc(q.sol)}</p></div>`;D.say('Doğru cevabı gösteriyorum. '+(q.sol||''))}
-        else D.say('Tekrar dene. Dikkatlice bak.')}})}
+        if(wrong>=2){done=true;D.app.querySelector(`.dmo[data-l="${q.k}"]`).classList.add('ok');fb.innerHTML=`<div class="dmno"><b>Doğru cevap burada.</b><p>${esc(q.sol)}</p></div>`;D.say('Doğrusu bu.')}
+        else D.say('Tekrar dene.')}})}
   else{const box=$('.dmimg');
     box.onclick=e=>{const r=box.getBoundingClientRect(),z=parseFloat(D.app.style.zoom)||1;const m=document.createElement('span');m.className='dmmark';m.style.left=((e.clientX/z-r.left)/r.width*100)+'%';m.style.top=((e.clientY/z-r.top)/r.height*100)+'%';box.appendChild(m)};
     $('#cl').onclick=()=>box.querySelectorAll('.dmmark').forEach(m=>m.remove());
@@ -71,16 +71,16 @@ function checker(b,i){const D=B(),S=st();S.dpos[b.id]=i;D.save();const q=b.play[
   <div class="dmnav"><button class="btn alt" id="pv" ${i?'':'disabled'}>◀ Önceki</button><span class="chip" id="cnt"></span><button class="btn alt" id="nx">Sonraki ▶</button></div></div>`;
   const $=s=>D.app.querySelector(s),fb=$('#fb'),wrong={},ok={};let gained=0,pick=null;
   const cnt=()=>$('#cnt').textContent=`${Object.keys(ok).length} / ${live.length} doğru`;cnt();
-  const how=live.some(j=>qs[j].t==='m')?' Soldaki resme, sonra sağdaki eşine dokun.':live.some(j=>qs[j].t==='n')?' Doğru sayıyı aşağıdaki düğmelerden seç.':live.some(j=>qs[j].t==='s')?' Şekli oluşturan parçaların hepsine dokun, sonra Kontrol et düğmesine bas.':live.some(j=>qs[j].t==='c'&&qs[j].u)?' Küp her adımda aynı yöne döner. '+live.map((j,n)=>`${n+1}. sırada ${qs[j].u.replace('boş küpün','boş küpün')} hangi sayı olur?`).join(' ')+' Cevabı aşağıdaki düğmelerden seç.':live.some(j=>qs[j].t==='c')?' Doğru cevabı aşağıdaki düğmelerden seç.':live.some(j=>qs[j].c)?' Hatalı boncuğa dokun. Hata yoksa Hata yok düğmesine bas.':live.some(j=>qs[j].t==='l')?' Her soru için aşağıdan doğru harfi seç.':' Doğru cevabın üstüne dokun.';
-  const read=()=>D.say(q.say+how);read();
+  const how=live.some(j=>qs[j].t==='m')?' Eşleri birleştir.':live.some(j=>qs[j].t==='s')?' Parçalara dokun.':live.some(j=>qs[j].c)?' Hatalı boncuğa dokun.':live.some(j=>['n','c','l'].includes(qs[j].t))?' Aşağıdan seç.':' Doğru cevaba dokun.';
+  const read=()=>D.say('İyi bak.'+how);read();
   $('#rd').onclick=read;$('#bk').onclick=()=>pickBook('play');$('#pv').onclick=()=>player(b,i-1);$('#nx').onclick=()=>player(b,i+1);
   const mark=(j,good)=>{if(ok[j])return;const x=qs[j];
     if(good){ok[j]=1;if(!wrong[j]&&!S.dm[q.img]){S.coins=(S.coins||0)+1;gained++}D.chime(true);D.save();cnt();
       D.app.querySelectorAll(`[data-j="${j}"]`).forEach(o=>{o.disabled=true});
-      if(Object.keys(ok).length===live.length)return done();D.say('Aferin! Doğru.');}
+      if(Object.keys(ok).length===live.length)return done();D.say('Aferin!');}
     else{wrong[j]=(wrong[j]||0)+1;D.chime(false);
-      if(wrong[j]>=2){reveal(j);ok[j]=1;cnt();D.say('Doğru cevabı gösteriyorum.');if(Object.keys(ok).length===live.length)return done()}
-      else D.say('Tekrar dene. Dikkatlice bak.')}};
+      if(wrong[j]>=2){reveal(j);ok[j]=1;cnt();D.say('Doğrusu bu.');if(Object.keys(ok).length===live.length)return done()}
+      else D.say('Tekrar dene.')}};
   const showBox=(r,cls)=>{const m=document.createElement('span');m.className='dmhit '+cls;m.style.cssText=pct(r);$('.dmimg').appendChild(m)};
   const reveal=j=>{const x=qs[j];D.app.querySelectorAll(`[data-j="${j}"]`).forEach(o=>o.disabled=true);
     if(x.t==='o')D.app.querySelector(`.dmo[data-j="${j}"][data-v="${x.k}"]`).classList.add('ok');
@@ -99,7 +99,7 @@ function checker(b,i){const D=B(),S=st();S.dpos[b.id]=i;D.save();const q=b.play[
       const g=x.a.some(a=>px>=a[0]&&px<=a[0]+a[2]&&py>=a[1]&&py<=a[1]+a[3]);
       if(g){x.a.forEach(a=>{if(px>=a[0]&&px<=a[0]+a[2]&&py>=a[1]&&py<=a[1]+a[3])showBox(a,'ok')})}else{const m=document.createElement('span');m.className='dmmark';m.style.left=px+'%';m.style.top=py+'%';m.style.borderColor='#e5484d';$('.dmimg').appendChild(m);setTimeout(()=>m.remove(),700)}
       mark(j,g)}
-    else{if(o.dataset.s==='l'){D.app.querySelectorAll('.dmm.sel').forEach(p=>p.classList.remove('sel'));o.classList.add('sel');pick=j;D.say('Şimdi sağdaki eşine dokun.')}
+    else{if(o.dataset.s==='l'){D.app.querySelectorAll('.dmm.sel').forEach(p=>p.classList.remove('sel'));o.classList.add('sel');pick=j;D.say('Şimdi eşi.')}
       else{if(pick===null){D.say('Önce soldaki resme dokun.');return}const g=pick===j;const pj=pick;pick=null;D.app.querySelectorAll('.dmm.sel').forEach(p=>p.classList.remove('sel'));
         if(g)D.app.querySelectorAll(`.dmm[data-j="${j}"]`).forEach(p=>p.classList.add('ok'));else{o.classList.add('no');setTimeout(()=>o.classList.remove('no'),600)}
         mark(g?j:pj,g)}}});

@@ -40,8 +40,11 @@ for i in range(d.page_count):
     p = d[i]
     raw = p.get_text()
     t = clean(raw)
-    if re.search(r'Konu \d+', t[:40]) or i == 2:
-        sb_learn.append({'img': page_img(d, i, f'sb{i+1:03d}'), 'say': t, 'p': i + 1})
+    if i == 2:
+        continue
+    km = re.search(r'Konu (\d+) (.+?) Örnek', t[:120])
+    if km:
+        sb_learn.append({'img': page_img(d, i, f'sb{i+1:03d}'), 'say': f'Konu {km.group(1)}: {km.group(2)}. Örneğe birlikte bakalım.', 'p': i + 1})
         continue
     m = re.match(r'TEST (\d+) ·', t)
     if not m:
@@ -141,7 +144,8 @@ def kt_q(x):
 
 # ---------- 2. Markaj (sayfa sayfa) ----------
 d = pymupdf.open(MK)
-mk_learn = [{'img': page_img(d, i - 1, f'mk{i:03d}'), 'say': clean(d[i - 1].get_text()), 'p': i} for i in [6, 21, 22, 24, 25]]
+MKL = {21: 'Desen tamamlama', 22: 'Küp sayısı ve küp açınımı', 24: 'Sudoku', 25: 'Sözel şifreleme'}
+mk_learn = [{'img': page_img(d, i - 1, f'mk{i:03d}'), 'say': f'{t}. Çözümlü örneğe bakalım.', 'p': i} for i, t in MKL.items()]
 mk_play = []
 for i in [7, 8, 9, 10, 12, 13, 14, 16, 17, 18, 19]:
     t = clean(d[i - 1].get_text())
@@ -151,7 +155,8 @@ print('MK', len(mk_learn), len(mk_play))
 
 # ---------- 3. 1. Sınıflar için BİLSEM Kitabı (sayfa sayfa) ----------
 d = pymupdf.open(KT)
-kt_learn = [{'img': page_img(d, i - 1, f'kt{i:03d}'), 'say': clean(d[i - 1].get_text()), 'p': i} for i in [2, 3, 4, 5, 7, 18, 28, 37, 49, 55, 92, 111]]
+KTL_ = {7: '1. bölüm: İlişkilendirme', 18: '2. bölüm: Örüntüler', 28: '3. bölüm: Benzetim', 37: '4. bölüm: Hafıza', 49: '5. bölüm: Üç boyut', 55: '6. bölüm: Şifreleme', 92: '7. bölüm: Eksik parça', 111: '8. bölüm: Çıkmış sorular'}
+kt_learn = [{'img': page_img(d, i - 1, f'kt{i:03d}'), 'say': t + '.', 'p': i} for i, t in KTL_.items()]
 skip = {1, 2, 3, 4, 5, 6, 7, 17, 18, 27, 28, 36, 37, 48, 49, 53, 55, 65, 92, 110, 111, 112, 129, 130, 131, 132}
 kt_play = []
 for i in range(1, d.page_count + 1):
