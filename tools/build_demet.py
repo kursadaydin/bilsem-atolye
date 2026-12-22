@@ -113,7 +113,9 @@ def mk_qs(pg, key):
         col = [(L, bb) for L, bb in lets if abs(bb[0] - nb[0]) < 60 or (bb[0] > nb[0] and bb[0] - nb[0] < 260)]
         col = [(L, bb) for L, bb in col if bb[1] > nb[1] and not any(m2 != n and nb[1] < b2[1] < bb[1] and abs(b2[0] - nb[0]) < 30 for m2, b2 in nums)]
         opt = {}
-        for L, bb in col:
+        for L, bb in sorted(col, key=lambda c: (round(c[1][1] / 10), c[1][0])):
+            if L in opt:  # kitapta aynı harf iki kez basılmış: sıradaki boş harfi ver
+                L = next((x for x in 'ABCDEF' if x not in opt), L)
             if L not in opt:
                 opt[L] = bb
         xs = sorted({round(bb[0]) for bb in opt.values()}); ys = sorted({round(bb[1]) for bb in opt.values()})
