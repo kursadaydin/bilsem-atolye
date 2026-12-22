@@ -124,6 +124,19 @@ main{max-width:1100px;margin:auto;padding:20px 16px 60px}
 .pop{animation:pop .45s both;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
 .pulse{animation:pulse 1s ease-in-out infinite}
+/* Demet Öğretmen */
+.dmhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.dmhead h1{margin:0;font-size:clamp(24px,4vw,36px)}.dmav{font-size:54px;line-height:1}
+.dmbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}.dmbar b{flex:1;font-size:18px}.dmbar .btn{padding:8px 14px;min-height:44px}
+.dmpage img,.dmimg img{width:100%;display:block;border-radius:14px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.dmpage{max-width:820px;margin:auto}.dmq{margin:8px auto;max-width:640px}.dmq.page{max-width:760px}
+.dmimg{position:relative;touch-action:manipulation}
+.dmo{position:absolute;border-radius:12px;background:transparent;border:3px solid transparent;cursor:pointer;padding:0;min-height:0}
+.dmo:active{background:rgba(59,125,216,.12)}.dmo.ok{border-color:#2fbf71;background:rgba(47,191,113,.2)}.dmo.no{border-color:#e5484d;background:rgba(229,72,77,.15);animation:shake .4s}
+.dmmark{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid #e5484d;border-radius:50%;pointer-events:none}
+.dmfb{max-width:640px;margin:6px auto;text-align:center}.dmfb p{margin:6px 0;font-size:17px}.dmok{color:#1b7f4b}.dmno{color:#b5292e}.dmok,.dmno{display:grid;justify-items:center;gap:6px}
+.dmnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}.dmnav .btn[disabled]{opacity:.4}
+.dms{background:#fde7ef;border-color:#f3a6c1}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .hl{outline:4px solid var(--coral);outline-offset:2px;border-radius:10px}
 .grp{border:3px dashed var(--coral);border-radius:14px;padding:6px;display:flex;gap:6px}
 .mv{transition:transform 1s ease-in-out,opacity .6s}
@@ -1103,15 +1116,15 @@ const app=document.getElementById('app');
 /* Sarı hoparlör düğmeleri: yazıyı okuyamayan çocuk için dokununca sesli okur (ses ayarı kapalı olsa bile) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.stopPropagation();const old=S.voice;S.voice=true;say(b.dataset.say);S.voice=old},true);
 let view='home',sess=null;
-const GROUPS=[['home'],['gy','mu','exam','zk'],['learn','zlearn'],['robot','album','draw'],['parent','settings']];
-const SUBN={gy:'🎓 BİLSEM · Düşünme',mu:'🎓 BİLSEM · Müzik',exam:'📝 Tablet provası',zk:'🧩 Genel zeka oyunları',learn:'🎓 BİLSEM hazırlık',zlearn:'🧩 Genel zeka oyunları',robot:'🤖 Robotum',album:'📒 Albüm',draw:'🎨 Resim yap',parent:'📊 İlerleme',settings:'⚙️ Ayarlar'};
+const GROUPS=[['home'],['gy','mu','exam','zk','dplay'],['learn','zlearn','dlearn'],['robot','album','draw'],['parent','settings']];
+const SUBN={gy:'🎓 BİLSEM · Düşünme',mu:'🎓 BİLSEM · Müzik',exam:'📝 Tablet provası',zk:'🧩 Genel zeka oyunları',learn:'🎓 BİLSEM hazırlık',dplay:'👩‍🏫 Demet Öğretmen',dlearn:'👩‍🏫 Demet Öğretmen',zlearn:'🧩 Genel zeka oyunları',robot:'🤖 Robotum',album:'📒 Albüm',draw:'🎨 Resim yap',parent:'📊 İlerleme',settings:'⚙️ Ayarlar'};
 const grpOf=v=>GROUPS.find(g=>g.includes(v))||[v];
 function setNav(v){const g=grpOf(v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',g.includes(b.dataset.v)));
   const sub=document.getElementById('sub');sub.hidden=g.length<2;if(g.length>1){sub.innerHTML=`<div>${g.map(x=>`<button data-v="${x}" class="${x===v?'on':''}">${SUBN[x]}</button>`).join('')}</div>`}}
 document.getElementById('sub').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 document.getElementById('logo').onclick=()=>{if(!document.body.classList.contains('nologin'))go('home')};
 function go(v){MS=null;document.body.classList.remove('race-c','race-p');setTimeout(()=>{const b=document.querySelector('#nav .on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},0);view=v;sess=null;bgmHold=false;lessonTok++;try{speechSynthesis.cancel()}catch(e){}setNav(v);
-  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,zk:()=>zkList(),zlearn:()=>zlearn(),album:album,draw:draw,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
+  ({home:home,gy:()=>area('gy'),mu:()=>area('mu'),learn:learn,zk:()=>zkList(),zlearn:()=>zlearn(),album:album,dplay:()=>window.demet.play(),dlearn:()=>window.demet.learn(),draw:draw,robot:shop,exam:examIntro,parent:parent,settings:settings})[v]();bgmCheck();window.scrollTo(0,0)}
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 
 function starsFor(m){const l=lvl(m);return '★'.repeat(l)+'☆'.repeat(3-l)+' '+['Basit','Kolay','Zor'][l-1]}
@@ -1432,7 +1445,7 @@ function award(n){S.stk=S.stk||[];const got=[];for(let k=0;k<n;k++){const own=ne
 function album(){const own=new Set(S.stk||[]);const n=STKALL.filter(([e])=>own.has(e)).length;
   app.innerHTML=`<div class="albhead">${robot('abot')}<div style="flex:1"><h1 style="font-size:clamp(28px,5vw,42px);margin:0">📒 Çıkartma albümüm</h1><div style="display:flex;gap:10px;align-items:center;max-width:420px;margin-top:8px"><div class="prog"><i style="width:${n/STKALL.length*100}%"></i></div><b>${n} / ${STKALL.length}</b></div></div></div>
   <p class="muted">Her oyunu bitirince yeni bir çıkartma kazanırsın. 3 yıldız alırsan 2 çıkartma!</p>
-  ${STK.map(g=>`<section class="albpage"><h2>${g.i} ${g.t} <small>${g.l.filter(([e])=>own.has(e)).length}/${g.l.length}</small></h2><div class="slots">${g.l.map(([e,nm])=>own.has(e)?`<span class="slot has" data-say="${esc(nm)}">${e}</span>`:`<span class="slot" data-say="Bu çıkartmayı henüz kazanmadın">?</span>`).join('')}</div></section>`).join('')}`}
+  ${STK.map(g=>`<section class="albpage"><h2>${g.i} ${g.t} <small>${g.l.filter(([e])=>own.has(e)).length}/${g.l.length}</small></h2><div class="slots">${g.l.map(([e,nm])=>own.has(e)?`<span class="slot has" data-say="${esc(nm)}">${e}</span>`:`<span class="slot" data-say="Bu çıkartmayı henüz kazanmadın">?</span>`).join('')}</div></section>`).join('')}${window.demet?window.demet.albumHtml():''}`}
 const dkey=x=>x.toLocaleDateString('tr-TR');
 function dayDone(i){const t=new Date();t.setDate(t.getDate()-((t.getDay()+6)%7)+i-1);const k=dkey(t);return S.hist.some(h=>h.d===k)}
 function streak(){const set=new Set(S.hist.map(h=>h.d));let n=0;const t=new Date();if(!set.has(dkey(t)))t.setDate(t.getDate()-1);
@@ -1729,10 +1742,13 @@ let fitRaf=0;const fitSoon=()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnima
 new MutationObserver(fitSoon).observe(app,{childList:true,subtree:true});addEventListener('resize',fitSoon);app.addEventListener('load',fitSoon,true);
 window.__gens=MODS;
 /* zeka.js için köprü: ana betik bir blok içinde, const/let'ler dışarıdan görünmez */
+window.__dm={get S(){return S},app,esc,save,say,chime,confetti,fanfare};
 window.__zk={get S(){return S},get tok(){return lessonTok},app,esc,SPK,save,pick,shuffle};
 boot();
 }
 </script>
 <script src="zeka.js"></script>
+<script src="demet/data.js"></script>
+<script src="demet.js"></script>
 </body>
 </html>
