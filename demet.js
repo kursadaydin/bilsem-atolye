@@ -64,9 +64,9 @@ function checker(b,i){const D=B(),S=st();S.dpos[b.id]=i;D.save();const q=b.play[
     else if(x.t==='m')ov+=`<button class="dmo dmm" data-j="${j}" data-s="l" style="${pct(x.l)}"></button><button class="dmo dmm" data-j="${j}" data-s="r" style="${pct(x.r)}"></button>`;
     else{const k=x.t==='n'?x.k:null;let ch=x.t==='l'?['A','B','C','D']:x.t==='c'?(x.ch.length>4?x.ch.slice():x.ch.slice().sort(()=>Math.random()-.5)):[...new Set([k,k+1,Math.max(0,k-1),k+2,k>=10?k+10:k+3])].slice(0,4).sort((p,r)=>p-r);
       pan+=`<div class="dmrow"><b>${x.t==='c'&&x.u?(live.indexOf(j)+1)+'. sıra':x.t==='l'?x.n+'. soru':'Cevap'+(live.filter(z=>qs[z].t==='n').length>1?' '+(live.filter(z=>qs[z].t==='n').indexOf(j)+1):'')}${x.u?' ('+esc(x.u)+')':''}:</b>${ch.map(v=>`<button class="btn alt dmc" data-j="${j}" data-v="${v}">${v}</button>`).join('')}</div>`}});
-  D.app.innerHTML=`<div class="dm"><div class="dmbar"><button class="btn alt" id="bk">◀</button><b>${b.i} ${esc(q.lbl)} <small>(${i+1}/${b.play.length})</small></b>${S.dm[q.img]?'<span class="chip">✓ çözüldü</span>':''}<button class="spk" id="rd">🔊</button></div>
+  D.app.innerHTML=`<div class="q dm"><div class="dmbar"><button class="btn alt" id="bk">◀</button><b>${b.i} ${esc(q.lbl)} <small>(${i+1}/${b.play.length})</small></b>${S.dm[q.img]?'<span class="chip">✓ çözüldü</span>':''}<button class="spk" id="rd">🔊</button></div>
   <div class="prog"><i style="width:${i/b.play.length*100}%"></i></div>
-  <div class="dmq page"><div class="dmimg"><img src="${q.img}" alt="Soru">${ov}</div></div>
+  <div class="dmq quiz">${q.tx?`<div class="dmtx">${esc(q.tx)}</div>`:''}<div class="dmimg"><img src="${q.img}" alt="Soru">${ov}</div></div>
   ${pan?`<div class="dmpan">${pan}</div>`:''}<div id="fb" class="dmfb"></div>
   <div class="dmnav"><button class="btn alt" id="pv" ${i?'':'disabled'}>◀ Önceki</button><span class="chip" id="cnt"></span><button class="btn alt" id="nx">Sonraki ▶</button></div></div>`;
   const $=s=>D.app.querySelector(s),fb=$('#fb'),wrong={},ok={};let gained=0,pick=null;
@@ -88,9 +88,9 @@ function checker(b,i){const D=B(),S=st();S.dpos[b.id]=i;D.save();const q=b.play[
     else if(x.t==='s')x.b.forEach((r,k)=>{if(x.k.includes(k+1))showBox(r,'ok')});
     else if(x.t==='m')D.app.querySelectorAll(`.dmm[data-j="${j}"]`).forEach(o=>o.classList.add('ok'));
     else D.app.querySelector(`.dmc[data-j="${j}"][data-v="${x.k}"]`).classList.add('ok')};
-  function done(){const first=!S.dm[q.img];S.dm[q.img]=1;let stk=null;if(first){const n=b.play.filter(x=>S.dm[x.img]).length;if(b.id==='mk'||n%3===0)stk=giveSticker()}D.save();
-    fb.innerHTML=`<div class="dmok"><b>Sayfa bitti, aferin! ${gained?'⭐ +'+gained:''}</b>${stk?`<div class="newstk"><b>🎁 Demet Öğretmen çıkartması!</b><div><span class="stk">${stk}</span></div></div>`:''}</div>`;
-    D.say('Aferin! Bu sayfayı bitirdin.');if(stk){D.confetti(80);D.fanfare();D.say('Yeni özel çıkartma: '+dname(stk),true)}
+  function done(){const first=!S.dm[q.img];S.dm[q.img]=1;let stk=null;if(first){const n=b.play.filter(x=>S.dm[x.img]).length;if(n%4===0)stk=giveSticker()}D.save();
+    fb.innerHTML=`<div class="dmok"><b>Aferin! ${gained?'⭐ +'+gained:''}</b>${stk?`<div class="newstk"><b>🎁 Demet Öğretmen çıkartması!</b><div><span class="stk">${stk}</span></div></div>`:''}</div>`;
+    D.say('Aferin!');if(stk){D.confetti(80);D.fanfare();D.say('Yeni özel çıkartma: '+dname(stk),true)}
     $('#nx').classList.remove('alt');$('#nx').classList.add('pulse')}
   D.app.querySelectorAll('.dmo').forEach(o=>o.onclick=e=>{const j=+o.dataset.j,x=qs[j];if(ok[j])return;
     if(x.t==='s'){o.classList.toggle('sel');return}
