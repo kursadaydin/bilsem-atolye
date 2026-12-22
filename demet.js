@@ -25,7 +25,7 @@ function reader(b,i){const D=B(),S=st();i=Math.max(0,Math.min(i,b.learn.length-1
   D.app.querySelector('#rd').onclick=read;D.app.querySelector('#bk').onclick=()=>pickBook('learn');
   D.app.querySelector('#pv').onclick=()=>reader(b,i-1);D.app.querySelector('#nx').onclick=()=>i<b.learn.length-1?reader(b,i+1):pickBook('learn')}
 
-function player(b,i){const D=B(),S=st();if(i>=b.play.length)return finish(b);i=Math.max(0,i);S.dpos[b.id]=i;D.save();const q=b.play[i],quiz=!!q.k;
+function player(b,i){const _q=b.play[Math.max(0,Math.min(i,b.play.length-1))];if(i<b.play.length&&_q&&_q.qs&&_q.qs.some(x=>x))return checker(b,Math.max(0,i));const D=B(),S=st();if(i>=b.play.length)return finish(b);i=Math.max(0,i);S.dpos[b.id]=i;D.save();const q=b.play[i],quiz=!!q.k;
   D.app.innerHTML=`<div class="${quiz?'q ':''}dm"><div class="dmbar"><button class="btn alt" id="bk">◀</button><b>${b.i} ${esc(q.lbl)} <small>(${i+1}/${b.play.length})</small></b>${S.dm[q.img]?'<span class="chip">✓ çözüldü</span>':''}<button class="spk" id="rd">🔊</button></div>
   <div class="prog"><i style="width:${i/b.play.length*100}%"></i></div>
   <div class="dmq ${quiz?'quiz':'page'}"><div class="dmimg"><img src="${q.img}" alt="Soru">${quiz?Object.entries(q.o).map(([L,r])=>`<button class="dmo" data-l="${L}" aria-label="${L} seçeneği" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"></button>`).join(''):''}</div></div>
@@ -51,6 +51,56 @@ function player(b,i){const D=B(),S=st();if(i>=b.play.length)return finish(b);i=M
       fb.innerHTML=`<div class="dmok"><b>Aferin! ${first?'⭐ +1':''}</b>${stk?`<div class="newstk"><b>🎁 Demet Öğretmen çıkartması!</b><div><span class="stk">${stk}</span></div></div>`:''}</div>`;
       D.say('Aferin, bu sayfayı bitirdin!');if(stk){D.confetti(80);D.fanfare();D.say('Yeni özel çıkartma: '+dname(stk),true)}
       setTimeout(()=>player(b,i+1),stk?2600:1200)}}}
+
+
+/* sayfa içinde birden çok kontrol edilen soru: o=şık kutuları, z=dokunma alanı, n=sayı, l=harf, m=eşleştirme */
+function checker(b,i){const D=B(),S=st();S.dpos[b.id]=i;D.save();const q=b.play[i],qs=q.qs;
+  const pct=r=>`left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
+  const live=qs.map((x,j)=>x?j:-1).filter(j=>j>=0);let ov='',pan='';
+  live.forEach(j=>{const x=qs[j];
+    if(x.t==='o')ov+=Object.entries(x.o).map(([L,r])=>`<button class="dmo" data-j="${j}" data-v="${L}" aria-label="${x.n}. soru ${L}" style="${pct(r)}"></button>`).join('');
+    else if(x.t==='z')ov+=`<button class="dmo dmz" data-j="${j}" style="${pct(x.z)}"></button>`;
+    else if(x.t==='m')ov+=`<button class="dmo dmm" data-j="${j}" data-s="l" style="${pct(x.l)}"></button><button class="dmo dmm" data-j="${j}" data-s="r" style="${pct(x.r)}"></button>`;
+    else{const k=x.t==='n'?x.k:null;let ch=x.t==='l'?['A','B','C','D']:[...new Set([k,k+1,Math.max(0,k-1),k+2,k>=10?k+10:k+3])].slice(0,4).sort((p,r)=>p-r);
+      pan+=`<div class="dmrow"><b>${x.t==='l'?x.n+'. soru':'Cevap'+(live.filter(z=>qs[z].t==='n').length>1?' '+(live.filter(z=>qs[z].t==='n').indexOf(j)+1):'')}${x.u?' ('+esc(x.u)+')':''}:</b>${ch.map(v=>`<button class="btn alt dmc" data-j="${j}" data-v="${v}">${v}</button>`).join('')}</div>`}});
+  D.app.innerHTML=`<div class="dm"><div class="dmbar"><button class="btn alt" id="bk">◀</button><b>${b.i} ${esc(q.lbl)} <small>(${i+1}/${b.play.length})</small></b>${S.dm[q.img]?'<span class="chip">✓ çözüldü</span>':''}<button class="spk" id="rd">🔊</button></div>
+  <div class="prog"><i style="width:${i/b.play.length*100}%"></i></div>
+  <div class="dmq page"><div class="dmimg"><img src="${q.img}" alt="Soru">${ov}</div></div>
+  ${pan?`<div class="dmpan">${pan}</div>`:''}<div id="fb" class="dmfb"></div>
+  <div class="dmnav"><button class="btn alt" id="pv" ${i?'':'disabled'}>◀ Önceki</button><span class="chip" id="cnt"></span><button class="btn alt" id="nx">Sonraki ▶</button></div></div>`;
+  const $=s=>D.app.querySelector(s),fb=$('#fb'),wrong={},ok={};let gained=0,pick=null;
+  const cnt=()=>$('#cnt').textContent=`${Object.keys(ok).length} / ${live.length} doğru`;cnt();
+  const how=live.some(j=>qs[j].t==='m')?' Soldaki resme, sonra sağdaki eşine dokun.':live.some(j=>qs[j].t==='n')?' Doğru sayıyı aşağıdaki düğmelerden seç.':live.some(j=>qs[j].t==='l')?' Her soru için aşağıdan doğru harfi seç.':' Doğru cevabın üstüne dokun.';
+  const read=()=>D.say(q.say+how);read();
+  $('#rd').onclick=read;$('#bk').onclick=()=>pickBook('play');$('#pv').onclick=()=>player(b,i-1);$('#nx').onclick=()=>player(b,i+1);
+  const mark=(j,good)=>{if(ok[j])return;const x=qs[j];
+    if(good){ok[j]=1;if(!wrong[j]&&!S.dm[q.img]){S.coins=(S.coins||0)+1;gained++}D.chime(true);D.save();cnt();
+      D.app.querySelectorAll(`[data-j="${j}"]`).forEach(o=>{o.disabled=true});
+      if(Object.keys(ok).length===live.length)return done();D.say('Aferin! Doğru.');}
+    else{wrong[j]=(wrong[j]||0)+1;D.chime(false);
+      if(wrong[j]>=2){reveal(j);ok[j]=1;cnt();D.say('Doğru cevabı gösteriyorum.');if(Object.keys(ok).length===live.length)return done()}
+      else D.say('Tekrar dene. Dikkatlice bak.')}};
+  const showBox=(r,cls)=>{const m=document.createElement('span');m.className='dmhit '+cls;m.style.cssText=pct(r);$('.dmimg').appendChild(m)};
+  const reveal=j=>{const x=qs[j];D.app.querySelectorAll(`[data-j="${j}"]`).forEach(o=>o.disabled=true);
+    if(x.t==='o')D.app.querySelector(`.dmo[data-j="${j}"][data-v="${x.k}"]`).classList.add('ok');
+    else if(x.t==='z')x.a.forEach(r=>showBox(r,'ok'));
+    else if(x.t==='m')D.app.querySelectorAll(`.dmm[data-j="${j}"]`).forEach(o=>o.classList.add('ok'));
+    else D.app.querySelector(`.dmc[data-j="${j}"][data-v="${x.k}"]`).classList.add('ok')};
+  function done(){const first=!S.dm[q.img];S.dm[q.img]=1;let stk=null;if(first){const n=b.play.filter(x=>S.dm[x.img]).length;if(b.id==='mk'||n%3===0)stk=giveSticker()}D.save();
+    fb.innerHTML=`<div class="dmok"><b>Sayfa bitti, aferin! ${gained?'⭐ +'+gained:''}</b>${stk?`<div class="newstk"><b>🎁 Demet Öğretmen çıkartması!</b><div><span class="stk">${stk}</span></div></div>`:''}</div>`;
+    D.say('Aferin! Bu sayfayı bitirdin.');if(stk){D.confetti(80);D.fanfare();D.say('Yeni özel çıkartma: '+dname(stk),true)}
+    $('#nx').classList.remove('alt');$('#nx').classList.add('pulse')}
+  D.app.querySelectorAll('.dmo').forEach(o=>o.onclick=e=>{const j=+o.dataset.j,x=qs[j];if(ok[j])return;
+    if(x.t==='o'){const g=o.dataset.v===x.k;o.classList.add(g?'ok':'no');if(!g)setTimeout(()=>o.classList.remove('no'),600);mark(j,g)}
+    else if(x.t==='z'){const r=$('.dmimg').getBoundingClientRect(),z=parseFloat(D.app.style.zoom)||1;const px=(e.clientX/z-r.left)/r.width*100,py=(e.clientY/z-r.top)/r.height*100;
+      const g=x.a.some(a=>px>=a[0]&&px<=a[0]+a[2]&&py>=a[1]&&py<=a[1]+a[3]);
+      if(g){x.a.forEach(a=>{if(px>=a[0]&&px<=a[0]+a[2]&&py>=a[1]&&py<=a[1]+a[3])showBox(a,'ok')})}else{const m=document.createElement('span');m.className='dmmark';m.style.left=px+'%';m.style.top=py+'%';m.style.borderColor='#e5484d';$('.dmimg').appendChild(m);setTimeout(()=>m.remove(),700)}
+      mark(j,g)}
+    else{if(o.dataset.s==='l'){D.app.querySelectorAll('.dmm.sel').forEach(p=>p.classList.remove('sel'));o.classList.add('sel');pick=j;D.say('Şimdi sağdaki eşine dokun.')}
+      else{if(pick===null){D.say('Önce soldaki resme dokun.');return}const g=pick===j;const pj=pick;pick=null;D.app.querySelectorAll('.dmm.sel').forEach(p=>p.classList.remove('sel'));
+        if(g)D.app.querySelectorAll(`.dmm[data-j="${j}"]`).forEach(p=>p.classList.add('ok'));else{o.classList.add('no');setTimeout(()=>o.classList.remove('no'),600)}
+        mark(g?j:pj,g)}}});
+  D.app.querySelectorAll('.dmc').forEach(o=>o.onclick=()=>{const j=+o.dataset.j,x=qs[j];if(ok[j])return;const g=String(x.k)===o.dataset.v;o.classList.add(g?'ok':'no');if(!g)setTimeout(()=>o.classList.remove('no'),600);mark(j,g)})}
 
 function finish(b){const D=B(),S=st();S.dpos[b.id]=0;D.save();const n=solvedIn(b);
   D.app.innerHTML=`<div class="res"><span class="dmav" style="font-size:80px">👩‍🏫</span><h1>Kitabın sonuna geldin!</h1><p class="big">${b.play.length} sorudan ${n} tanesi çözüldü.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="ag">Baştan başla</button><button class="btn alt" id="bk">Kitaplar</button></div></div>`;

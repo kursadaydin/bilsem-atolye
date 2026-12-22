@@ -1,6 +1,6 @@
 # Demet Öğretmen: 3 PDF'den sayfa/soru görselleri ve demet/data.js üretir.
 # Kullanım: python tools/build_demet.py <markaj.pdf> <soru-bankasi.pdf> <kitap.pdf>
-import sys, os, re, json, glob
+import os, sys, re, json, glob
 import pymupdf
 
 MK, SB, KT = sys.argv[1:4]
@@ -87,13 +87,59 @@ sb_play.sort(key=lambda x: x['img'])
 books.append({'id': 'sb', 't': '1. Sınıf BİLSEM Soru Bankası', 'i': '📗', 'learn': sb_learn, 'play': sb_play})
 print('SB', len(sb_learn), len(sb_play))
 
+# ---------- cevaplar ----------
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import demet_answers as A
+def mk_qs(pg, key):
+    W, H = pg.rect.width, pg.rect.height
+    nums, lets = [], []
+    for b in pg.get_text('dict')['blocks']:
+        for l in b.get('lines', []):
+            for sp in l['spans']:
+                tx = sp['text'].strip()
+                m = re.match(r'^(\d+)\.$', tx)
+                if m and sp['color'] == 0xec008c:
+                    nums.append((int(m.group(1)), sp['bbox']))
+                m = re.match(r'^([A-F])\)', tx)
+                if m:
+                    lets.append((m.group(1), sp['bbox']))
+    qs = []
+    for n, nb in nums:
+        if n not in key:
+            continue
+        col = [(L, bb) for L, bb in lets if abs(bb[0] - nb[0]) < 60 or (bb[0] > nb[0] and bb[0] - nb[0] < 260)]
+        col = [(L, bb) for L, bb in col if bb[1] > nb[1] and not any(m2 != n and nb[1] < b2[1] < bb[1] and abs(b2[0] - nb[0]) < 30 for m2, b2 in nums)]
+        opt = {}
+        for L, bb in col:
+            if L not in opt:
+                opt[L] = bb
+        xs = sorted({round(bb[0]) for bb in opt.values()}); ys = sorted({round(bb[1]) for bb in opt.values()})
+        dx = (xs[1] - xs[0]) if len(xs) > 1 else 70; dy = (ys[1] - ys[0]) if len(ys) > 1 else 48
+        o = {L: [round((bb[0] - 4) / W * 100, 2), round((bb[1] - dy * .3) / H * 100, 2), round((dx - 4) / W * 100, 2), round(dy * .95 / H * 100, 2)] for L, bb in opt.items()}
+        qs.append({'t': 'o', 'n': n, 'k': key[n], 'o': o})
+    assert len(qs) == len(key), (key, qs)
+    return qs
+GY = 20 * 841.89 / 595.28
+def pc(b):
+    return [round(b[0] / 20 * 100, 2), round(b[1] / GY * 100, 2), round((b[2] - b[0]) / 20 * 100, 2), round((b[3] - b[1]) / GY * 100, 2)]
+def kt_q(x):
+    if x is None:
+        return None
+    if isinstance(x, list):
+        return {'t': 'z', 'a': [pc(a) for a, z in x], 'z': pc(x[0][1])}
+    if x[0] == 'n':
+        return {'t': 'n', 'k': x[1], 'u': x[2]}
+    if x[0] == 'm':
+        return {'t': 'm', 'l': pc(x[1]), 'r': pc(x[2])}
+    return {'t': 'z', 'a': [pc(x[0])], 'z': pc(x[1])}
+
 # ---------- 2. Markaj (sayfa sayfa) ----------
 d = pymupdf.open(MK)
 mk_learn = [{'img': page_img(d, i - 1, f'mk{i:03d}'), 'say': clean(d[i - 1].get_text()), 'p': i} for i in [6, 21, 22, 24, 25]]
 mk_play = []
 for i in [7, 8, 9, 10, 12, 13, 14, 16, 17, 18, 19]:
     t = clean(d[i - 1].get_text())
-    mk_play.append({'img': page_img(d, i - 1, f'mk{i:03d}'), 'say': t, 'lbl': f'Sayfa {i}', 'p': i})
+    mk_play.append({'img': page_img(d, i - 1, f'mk{i:03d}'), 'say': t, 'lbl': f'Sayfa {i}', 'p': i, 'qs': mk_qs(d[i - 1], A.MK[i])})
 books.append({'id': 'mk', 't': 'Markaj BİLSEM Çözümlü Soru Bankası', 'i': '📘', 'learn': mk_learn, 'play': mk_play})
 print('MK', len(mk_learn), len(mk_play))
 
@@ -112,7 +158,12 @@ for i in range(1, d.page_count + 1):
         t = 'Soruyu dikkatle incele ve doğru cevabı bul.'
     if 112 < i < 129:
         t = 'Çıkmış soru. ' + t
-    kt_play.append({'img': page_img(d, i - 1, f'kt{i:03d}'), 'say': t, 'lbl': f'Sayfa {i}', 'p': i})
+    it = {'img': page_img(d, i - 1, f'kt{i:03d}'), 'say': t, 'lbl': f'Sayfa {i}', 'p': i}
+    if i in A.KTL:
+        it['qs'] = [{'t': 'l', 'n': n, 'k': k} for n, k in A.KTL[i].items()]
+    elif i in A.KT:
+        it['qs'] = [kt_q(x) for x in A.KT[i]]
+    kt_play.append(it)
 books.append({'id': 'kt', 't': '1. Sınıflar için BİLSEM Kitabı', 'i': '📙', 'learn': kt_learn, 'play': kt_play})
 print('KT', len(kt_learn), len(kt_play))
 
